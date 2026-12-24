@@ -1,0 +1,25 @@
+{
+  "name": "RiseOn.Platform.Tests",
+  "rootNamespace": "RiseOn.Platform.Tests",
+  "references": [
+    "RiseOn.Core",
+    "RiseOn.Platform",
+    "RiseOn.Platform.Platforms.Editor",
+    "UniTask"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "ODIN_INSPECTOR_4_1",
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

@@ -1,0 +1,17 @@
+apply plugin: 'com.android.library'
+
+android {
+    namespace "com.riseon.platform"
+    compileSdkVersion rootProject.project(':unityLibrary').android.compileSdkVersion
+
+    defaultConfig {
+        consumerProguardFiles "consumer-rules.pro"
+        minSdkVersion 24
+        targetSdkVersion 34
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}

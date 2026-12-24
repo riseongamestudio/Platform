@@ -1,0 +1,19 @@
+{
+  "name": "RiseOn.Platform",
+  "rootNamespace": "RiseOn.Platform",
+  "references": [
+    "RiseOn.Core",
+    "UniTask"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [
+    "ODIN_INSPECTOR_4_1"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

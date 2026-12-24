@@ -1,0 +1,22 @@
+{
+  "name": "RiseOn.Platform.Platforms.Android",
+  "rootNamespace": "RiseOn.Platform.Platforms.Android",
+  "references": [
+    "RiseOn.Platform",
+    "UniTask"
+  ],
+  "includePlatforms": [
+    "Android",
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "ODIN_INSPECTOR_4_1"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

@@ -1,0 +1,22 @@
+{
+  "name": "RiseOn.Platform.Platforms.IOS",
+  "rootNamespace": "RiseOn.Platform.Platforms.IOS",
+  "references": [
+    "RiseOn.Platform",
+    "UniTask"
+  ],
+  "includePlatforms": [
+    "iOS",
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "ODIN_INSPECTOR_4_1"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

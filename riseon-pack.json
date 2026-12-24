@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "repository": "riseongamestudio/PackageTemplate",
+  "repository": "riseongamestudio/Platform",
+  "description": "What RiseOn packs share of iOS and Android: dialogs, web and store pages over the game, and when the player leaves and returns.",
   "packages": [
     {
-      "name": "com.riseon.packagename",
+      "name": "com.riseon.platform",
       "path": ".",
-      "namespace": "RiseOn.PackageName"
+      "namespace": "RiseOn.Platform"
     }
-  ],
-  "description": "A starter package template for RiseOn Unity packages."
+  ]
 }

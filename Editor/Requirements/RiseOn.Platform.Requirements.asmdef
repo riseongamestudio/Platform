@@ -1,6 +1,6 @@
 {
-    "name": "RiseOn.PackageName.Requirements",
-    "rootNamespace": "RiseOn.PackageName.Requirements",
+    "name": "RiseOn.Platform.Requirements",
+    "rootNamespace": "RiseOn.Platform.Requirements",
     "references": [],
     "includePlatforms": [
         "Editor"
