@@ -3,19 +3,42 @@ using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace RiseOn.Platform.Platforms.Editor {
-    /// <summary>The game's page in the App Store's or Google Play's sheet over the game.</summary>
+    /// <summary>
+    /// The game's page in the App Store's sheet over the game, or in Google Play's sheet over its own home screen.<br/>
+    /// Closing Google Play's sheet leaves the player on that home screen, and Back from there returns to the game.
+    /// </summary>
     internal sealed class StorePageStandIn : PlatformStandIn {
         private int stars;
+        private bool atHome;
 
-        protected override Place Position => Place.Sheet;
-        protected override void Back() { Close(); }
+        protected override Place Position => atHome ? Place.Full : Place.Sheet;
+        // The game does not show behind Google Play's sheet.
+        protected override float Dim => Look.IsIOS ? base.Dim : 1;
+
+        protected override void Back() {
+            if (Look.IsIOS || atHome) {
+                Close();
+                return;
+            }
+            atHome = true;
+            Redraw();
+        }
 
         protected override VisualElement Draw() {
+            if (atHome) return Home();
             var ios  = Look.IsIOS;
             var page = Column(ios ? Done() : Column(Bar()), Head(), Line(Look.Rule), Rate());
             Pad(page, 20, 8);
             page.style.flexGrow = 1;
             return page;
+
+            VisualElement Home() {
+                var home = Column(Row(IconButton(new StandInIcon(StandInIcon.Mark.Back, 22, Look.Ink), Back), new StandInIcon(StandInIcon.Mark.GooglePlay, 24)), Line(Look.Rule), Text("Google Play's home screen", 20, Look.Ink, true), Text("The player presses Back again to return to the game.", 15, Look.Muted));
+                Pad(home, 20, 8);
+                home[2].style.marginTop = 20;
+                home[3].style.marginTop = 8;
+                return home;
+            }
 
             VisualElement Done() {
                 var done = Button("Done", 17, Look.Accent, Color.clear, 44, 0, Close);
@@ -24,7 +47,7 @@ namespace RiseOn.Platform.Platforms.Editor {
             }
 
             VisualElement Bar() {
-                var bar = Row(new StandInIcon(StandInIcon.Mark.GooglePlay, 24), Text("Google Play", 18, Look.Muted), IconButton(new StandInIcon(StandInIcon.Mark.Close, 18, Look.Ink), Close));
+                var bar = Row(new StandInIcon(StandInIcon.Mark.GooglePlay, 24), Text("Google Play", 18, Look.Muted), IconButton(new StandInIcon(StandInIcon.Mark.Close, 18, Look.Ink), Back));
                 bar[1].style.marginLeft = 8;
                 bar[1].style.flexGrow   = 1;
                 return bar;

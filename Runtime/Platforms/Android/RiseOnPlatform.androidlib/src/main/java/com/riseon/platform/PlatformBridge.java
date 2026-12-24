@@ -164,7 +164,8 @@ public final class PlatformBridge {
     }
 
     /**
-     * Opens the game's Google Play page as Google's inline install sheet over the game. Back returns at once.
+     * Opens the game's Google Play page as Google's inline install sheet.
+     * Google shows it right over the few games that qualify, and over Google Play's home screen for the others, where the player presses Back twice.
      * A Google Play older than 40.4 does not know the sheet and gets the plain page, where Back can show its home screen before the game.
      */
     public static void openStorePage(Activity activity, Listener listener) {

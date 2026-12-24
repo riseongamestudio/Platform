@@ -1,5 +1,10 @@
 # Change log
 
+## [1.3.0] - 2026-12-24
+
+- Removed the build reminder about Inline install, its settings page and its CLI action. Google lets only large games open its sheet right over the game, so turning it on changes nothing for the others. Delete `ProjectSettings/RiseOnPlatform.asset` if you have it.
+- In the Editor, closing the Google Play stand-in shows Google Play's home screen before the game, as on a phone.
+
 ## [1.2.0] - 2026-12-24
 
 - Every Android build reminds you to turn on Inline install in the Play Console, until you say that it is on: Unity's Build buttons show a window, other builds log a warning. The answer is also in Project Settings > RiseOn > Platform. The CLI action is `platform.inline-install.confirm`.

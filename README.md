@@ -38,7 +38,7 @@ Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep th
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
   "dependencies": {
-    "com.riseon.platform": "1.2.0"
+    "com.riseon.platform": "1.3.0"
   }
 }
 ```
@@ -50,25 +50,29 @@ Local: set the dependency to a `file:` path, `"com.riseon.platform": "file:D:/pa
 
 ## Overview
 
-The package works without setup. For an Android game, turn on [Inline install](#google-play-over-the-game) in the Play Console and say so in **Project Settings > RiseOn > Platform**; every Android build reminds you until then.
+The package has no settings and needs no setup.
 
 | | Android | iOS |
 |---|---|---|
 | `ShowAlertAsync` | The device's dialog | The device's alert |
 | `OpenWebPageAsync` | The player's browser, in a tab over the game | Safari's page over the game |
-| `OpenStorePageAsync` | The game's Google Play page [over the game](#google-play-over-the-game) | The game's App Store page over the game |
+| `OpenStorePageAsync` | The game's Google Play page in [Google's sheet](#google-plays-page) | The game's App Store page over the game |
 
-Closing a page returns to the game at once. Coming back from any of them does not count as a new visit, so RiseOn Ads shows no App Open ad.
+Closing a page returns to the game at once, except Google Play's, which can show its [home screen](#google-plays-page) first. Coming back from any of them does not count as a new visit, so RiseOn Ads shows no App Open ad.
 
 On iOS the store page is found by the bundle identifier, so it works once the game is on sale.
 
-### Google Play over the game
+### Google Play's page
 
-The page uses Google's [inline install](https://developer.android.com/distribute/marketing-tools/inline-installs), which Google calls a test feature:
+The page is Google's [inline install](https://developer.android.com/distribute/marketing-tools/inline-installs) sheet. Google decides what is behind it:
 
-- Turn it on once for each game in the Play Console: [Test and release > Advanced settings > Inline install](https://play.google.com/console/developers/app/advanced-distribution?tab=inlineInstalls). The link asks for the developer account and the game, then opens that tab. Turning it on accepts Google's terms.
-- Then tick **Inline install is on** in **Project Settings > RiseOn > Platform**, or run the CLI action `platform.inline-install.confirm` with `{"on":true}`. No API can check the Play Console, so every Android build reminds you until then: Unity's Build buttons show a window that can open the Console, tick it or skip this time, and builds from code, the CLI and CI log a warning. No build stops. The tick is saved in `ProjectSettings/RiseOnPlatform.asset` for the current package name: commit it. A project copied for another game is reminded again.
-- While it is off, a published game still gets the sheet, but over Google Play's home screen instead of over the game, and the player presses Back twice to return.
+| The game | Behind the sheet | Back to the game |
+|---|---|---|
+| Most games | Google Play's home screen | Back twice |
+| Large games that Google accepts | The game | Back once |
+
+- Google accepts a game that meets its [quality criteria](https://developer.android.com/quality/core-value/app-eligibility) and the thresholds of its [premium growth tools](https://google.play/business/guides/premium-growth-tools/), for example 1.6 million monthly players and as many active installs, or $40,000 a month in sales.
+- Only for such a game, turn on [Inline install](https://play.google.com/console/developers/app/advanced-distribution?tab=inlineInstalls) in the Play Console. For other games the choice can be ticked but changes nothing.
 - Open the page only when the player taps a button, and give no reward for it.
 - Google Play before version 40.4 opens the page in its own app instead, and Back can show its home screen before the game. A phone without Google Play opens the page in the browser.
 
@@ -79,7 +83,7 @@ The page uses Google's [inline install](https://developer.android.com/distribute
 | Look | iOS or Android, as the active build target is; light or dark, as the Editor's theme is |
 | Dialog | A stand-in that returns the chosen action |
 | Web page | The page itself, which can be scrolled and tapped, at the size of the Game view |
-| Store page | A stand-in with the game's name and icon |
+| Store page | A stand-in with the game's name and icon. On Android, closing it shows Google Play's home screen first, as on a phone |
 
 The web page is drawn by a browser of the computer that runs hidden: the default one when it is based on Chromium, such as Chrome, Edge or Brave, otherwise another installed one that is. On a computer without one, such as a Mac that only has Safari, the stand-in shows the address and a button that opens it in the browser.
 
