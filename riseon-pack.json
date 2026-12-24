@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "repository": "riseongamestudio/PackageTemplate",
+  "packages": [
+    {
+      "name": "com.riseon.packagename",
+      "path": ".",
+      "namespace": "RiseOn.PackageName"
+    }
+  ],
+  "description": "A starter package template for RiseOn Unity packages."
+}

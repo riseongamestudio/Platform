@@ -1,0 +1,32 @@
+﻿using System.Threading;
+using Cysharp.Threading.Tasks;
+using RiseOn.Bootstrap;
+
+namespace #NAMESPACE# {
+    public static class #SCRIPTNAME#Sdk {
+        public static BootStep Boot { get; } = new #SCRIPTNAME#BootStep();
+    }
+
+    internal enum #SCRIPTNAME#BootStage { Initialize }
+
+    internal sealed class #SCRIPTNAME#BootStep : BootStep {
+        public override string Name => "#SCRIPTNAME#";
+        public override bool CanRetry => true;
+
+        // The values a project starts from. It changes them, and what a failure does, on the Bootstrap settings page.
+        public override BootStepSettings CreateDefaults() {
+            var settings = new BootStepSettings { FailureTitle = "Could not start", FailureMessage = "Please try again." };
+            settings.Stages.Add(new(nameof(#SCRIPTNAME#BootStage.Initialize), "Preparing content"));
+            return settings;
+        }
+
+        public override void Declare(BootDeclaration declaration) { declaration.Stages<#SCRIPTNAME#BootStage>(); }
+
+        // Return BootResult.Failed with the actions this step supports. The game decides which of them its players get.
+        public override UniTask<BootResult> ExecuteAsync(BootContext context, CancellationToken token) {
+            context.Begin(#SCRIPTNAME#BootStage.Initialize);
+            token.ThrowIfCancellationRequested();
+            throw new System.NotImplementedException("Implement this startup step before enabling it.");
+        }
+    }
+}

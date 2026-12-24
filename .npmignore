@@ -1,0 +1,15 @@
+/.github/
+/tools/
+/tools.meta
+/CONTRIBUTING.md
+/CONTRIBUTING.md.meta
+/riseon-pack.json
+/riseon-pack.json.meta
+/riseon-tooling.json
+/riseon-tooling.json.meta
+/.riseon-cache/
+/.riseon-state/
+/.editorconfig
+/.gitattributes
+/.gitignore
+/.npmignore

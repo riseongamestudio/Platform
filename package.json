@@ -1,0 +1,19 @@
+{
+  "name": "com.riseon.packagename",
+  "version": "1.0.0",
+  "displayName": "RiseOn PackageName",
+  "description": "A starter package template for RiseOn Unity packages.",
+  "unity": "6000.3",
+  "documentationUrl": "https://github.com/riseongamestudio/PackageName/blob/v1.0.0/README.md",
+  "author": {
+    "name": "RiseOn"
+  },
+  "dependencies": {},
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/PackageTemplate.git"
+  },
+  "keywords": [
+    "template"
+  ]
+}
