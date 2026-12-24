@@ -1,6 +1,6 @@
 # RiseOn.Platform
 
-What games and packs need from the device itself: its own dialogs, web and store pages that open over the game, and when the player really leaves the game and returns. In the Editor, stand-ins look and answer as the build target does.
+What games and packs need from the device itself: its own dialogs, web pages over the game, the game's store page, and when the player really leaves the game and returns. In the Editor, stand-ins look and answer as the build target does.
 
 Package `com.riseon.platform`, namespace `RiseOn.Platform`.
 
@@ -58,7 +58,7 @@ The package has no settings and needs no setup.
 | `OpenWebPageAsync` | The player's browser, in a tab over the game | Safari's page over the game |
 | `OpenStorePageAsync` | The game's page in Google Play | The game's App Store page over the game |
 
-Closing a page returns to the game at once. Coming back from any of them does not count as a new visit, so RiseOn Ads shows no App Open ad.
+Closing a page returns to the game at once. Google Play is the exception: it opens as its own app, and Back can show its home screen first, so the player may press Back twice. Coming back from any of them does not count as a new visit, so RiseOn Ads shows no App Open ad.
 
 On iOS the store page is found by the bundle identifier, so it works once the game is on sale.
 

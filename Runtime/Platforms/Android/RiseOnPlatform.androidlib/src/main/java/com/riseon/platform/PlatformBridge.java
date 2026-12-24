@@ -161,7 +161,7 @@ public final class PlatformBridge {
         });
     }
 
-    /** Opens the game's Google Play page. Back returns to the game. */
+    /** Opens the game's Google Play page. Google Play can show its own home screen on the way back to the game. */
     public static void openStorePage(Activity activity, Listener listener) {
         open(activity, listener, "This device has no app that opens the game's Google Play page.", () -> {
             Uri page = Uri.parse("https://play.google.com/store/apps/details?id=" + activity.getPackageName());
