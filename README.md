@@ -1,6 +1,6 @@
 # RiseOn.Platform
 
-What games and packs need from the device itself: its own dialogs, web pages over the game, the game's store page, and when the player really leaves the game and returns. In the Editor, stand-ins look and answer as the build target does.
+What games and packs need from the device itself: its own dialogs, web and store pages that open over the game, and when the player really leaves the game and returns. In the Editor, stand-ins look and answer as the build target does.
 
 Package `com.riseon.platform`, namespace `RiseOn.Platform`.
 
@@ -38,7 +38,7 @@ Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep th
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
   "dependencies": {
-    "com.riseon.platform": "1.0.0"
+    "com.riseon.platform": "1.1.0"
   }
 }
 ```
@@ -56,11 +56,19 @@ The package has no settings and needs no setup.
 |---|---|---|
 | `ShowAlertAsync` | The device's dialog | The device's alert |
 | `OpenWebPageAsync` | The player's browser, in a tab over the game | Safari's page over the game |
-| `OpenStorePageAsync` | The game's page in Google Play | The game's App Store page over the game |
+| `OpenStorePageAsync` | The game's Google Play page [over the game](#google-play-over-the-game) | The game's App Store page over the game |
 
-Closing a page returns to the game at once. Google Play is the exception: it opens as its own app, and Back can show its home screen first, so the player may press Back twice. Coming back from any of them does not count as a new visit, so RiseOn Ads shows no App Open ad.
+Closing a page returns to the game at once. Coming back from any of them does not count as a new visit, so RiseOn Ads shows no App Open ad.
 
 On iOS the store page is found by the bundle identifier, so it works once the game is on sale.
+
+### Google Play over the game
+
+The page uses Google's [inline install](https://developer.android.com/distribute/marketing-tools/inline-installs), which Google calls a test feature:
+
+- The owner of the Play Console account accepts Google's [terms](https://developer.android.com/quality/core-value/app-eligibility). No API tells whether they did.
+- Open the page only when the player taps a button, and give no reward for it.
+- Google Play before version 40.4 opens the page in its own app instead, and Back can show its home screen before the game. A phone without Google Play opens the page in the browser.
 
 ### In the Editor
 

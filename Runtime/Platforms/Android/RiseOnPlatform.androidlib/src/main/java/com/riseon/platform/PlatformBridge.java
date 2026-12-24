@@ -32,6 +32,8 @@ public final class PlatformBridge {
 
     private static final int CANCEL = 1;
     private static final int DESTRUCTIVE = 2;
+    // Any number that other SDKs are unlikely to use; the answer is ignored.
+    private static final int SHEET_REQUEST = 0x524F;
 
     // Touched on the UI thread only.
     private static final Map<Integer, AlertDialog> alerts = new HashMap<>();
@@ -161,10 +163,16 @@ public final class PlatformBridge {
         });
     }
 
-    /** Opens the game's Google Play page. Google Play can show its own home screen on the way back to the game. */
+    /**
+     * Opens the game's Google Play page as Google's inline install sheet over the game. Back returns at once.
+     * A Google Play older than 40.4 does not know the sheet and gets the plain page, where Back can show its home screen before the game.
+     */
     public static void openStorePage(Activity activity, Listener listener) {
         open(activity, listener, "This device has no app that opens the game's Google Play page.", () -> {
-            Uri page = Uri.parse("https://play.google.com/store/apps/details?id=" + activity.getPackageName());
+            String game = activity.getPackageName();
+            if (startSheet(activity, new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/d?id=" + game))
+                    .setPackage("com.android.vending").putExtra("overlay", true).putExtra("callerId", game))) return true;
+            Uri page = Uri.parse("https://play.google.com/store/apps/details?id=" + game);
             // Google Play by name, so a phone with several stores or browsers does not ask the player which one to use.
             return start(activity, new Intent(Intent.ACTION_VIEW, page).setPackage("com.android.vending"))
                     || start(activity, view(page));
@@ -191,6 +199,16 @@ public final class PlatformBridge {
 
     private static Intent view(Uri page) {
         return new Intent(Intent.ACTION_VIEW, page).addCategory(Intent.CATEGORY_BROWSABLE);
+    }
+
+    // Google Play reads who asks from a call for a result. Nobody waits for the result itself.
+    private static boolean startSheet(Activity activity, Intent intent) {
+        try {
+            activity.startActivityForResult(intent, SHEET_REQUEST);
+            return true;
+        } catch (ActivityNotFoundException | SecurityException error) {
+            return false;
+        }
     }
 
     private static boolean start(Activity activity, Intent intent) {

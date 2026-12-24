@@ -17,7 +17,7 @@ namespace RiseOn.Platform.Platforms.Editor {
             Center,
             /// <summary>From the bottom edge, as high as its content.</summary>
             Bottom,
-            /// <summary>From the bottom edge almost to the top, with the game still showing above it.</summary>
+            /// <summary>From the bottom edge up, with the game still showing above it: almost to the top on iOS, three quarters of the way on Android.</summary>
             Sheet,
             Full
         }
@@ -63,7 +63,7 @@ namespace RiseOn.Platform.Platforms.Editor {
             root.Add(mover);
             mover.Add(frame);
             scrim.RegisterCallback<ClickEvent>(_ => {
-                if (!Look.IsIOS && Position is Place.Bottom) Back();
+                if (!Look.IsIOS && Position is Place.Bottom or Place.Sheet) Back();
             });
             root.RegisterCallback<NavigationCancelEvent>(key => {
                 key.StopPropagation();
@@ -94,7 +94,7 @@ namespace RiseOn.Platform.Platforms.Editor {
             frame.style.overflow        = Overflow.Hidden;
 
             var center = Position is Place.Center;
-            var top    = center ? Look.IsIOS ? 36 : 28 : Position is Place.Sheet ? 12 : 0;
+            var top    = center ? Look.IsIOS ? 36 : 28 : Position is Place.Sheet ? Look.IsIOS ? 12 : 28 : 0;
             Round(frame, top, center ? top : 0);
             Border(frame, center && Look.IsIOS ? 1 : 0, PlatformLook.Clear(1, Look.IsDark ? .12f : .5f, Look.IsDark ? .2f : .8f));
             mover.style.justifyContent = center ? Justify.Center : Justify.FlexEnd;
@@ -139,7 +139,7 @@ namespace RiseOn.Platform.Platforms.Editor {
             var safe   = Screen.safeArea;
             var above  = (Screen.height - safe.yMax) * points;
             var below  = safe.yMin * points;
-            mover.style.paddingTop    = Position is Place.Sheet ? above + 10 : 0;
+            mover.style.paddingTop    = Position is not Place.Sheet ? 0 : Look.IsIOS ? above + 10 : size.y * .23f;
             frame.style.paddingTop    = Position is Place.Full ? above : 0;
             frame.style.paddingBottom = Position is Place.Center ? 0 : below;
             var height = frame.layout.height;

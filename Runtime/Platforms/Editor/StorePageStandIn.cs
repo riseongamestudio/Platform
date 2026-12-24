@@ -3,11 +3,11 @@ using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace RiseOn.Platform.Platforms.Editor {
-    /// <summary>The game's page in the App Store's sheet, or in Google Play.</summary>
+    /// <summary>The game's page in the App Store's or Google Play's sheet over the game.</summary>
     internal sealed class StorePageStandIn : PlatformStandIn {
         private int stars;
 
-        protected override Place Position => Look.IsIOS ? Place.Sheet : Place.Full;
+        protected override Place Position => Place.Sheet;
         protected override void Back() { Close(); }
 
         protected override VisualElement Draw() {

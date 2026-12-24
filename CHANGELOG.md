@@ -1,5 +1,10 @@
 # Change log
 
+## [1.1.0] - 2026-12-24
+
+- Android: the game's Google Play page slides up over the game, and one Back returns to it. Google Play before version 40.4 opens the page in its own app as before. The owner of the Play Console account accepts Google's [Inline Install terms](https://developer.android.com/quality/core-value/app-eligibility).
+- In the Editor, the stand-in of the Google Play page slides up over the game too.
+
 ## [1.0.0] - 2026-12-24
 
 First version. It replaces `com.riseon.core.platformkit`.
