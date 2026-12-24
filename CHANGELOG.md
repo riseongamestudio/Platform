@@ -1,5 +1,9 @@
 # Change log
 
+## [1.2.0] - 2026-12-24
+
+- Every Android build reminds you to turn on Inline install in the Play Console, until you say that it is on: Unity's Build buttons show a window, other builds log a warning. The answer is also in Project Settings > RiseOn > Platform. The CLI action is `platform.inline-install.confirm`.
+
 ## [1.1.1] - 2026-12-24
 
 - Fixed: a web or store page that closes at once, as in batch mode, threw a `NullReferenceException`.

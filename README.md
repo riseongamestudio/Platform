@@ -38,7 +38,7 @@ Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep th
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
   "dependencies": {
-    "com.riseon.platform": "1.1.1"
+    "com.riseon.platform": "1.2.0"
   }
 }
 ```
@@ -50,7 +50,7 @@ Local: set the dependency to a `file:` path, `"com.riseon.platform": "file:D:/pa
 
 ## Overview
 
-The package has no settings and needs no setup.
+The package works without setup. For an Android game, turn on [Inline install](#google-play-over-the-game) in the Play Console and say so in **Project Settings > RiseOn > Platform**; every Android build reminds you until then.
 
 | | Android | iOS |
 |---|---|---|
@@ -66,7 +66,8 @@ On iOS the store page is found by the bundle identifier, so it works once the ga
 
 The page uses Google's [inline install](https://developer.android.com/distribute/marketing-tools/inline-installs), which Google calls a test feature:
 
-- Turn it on once for each game in the Play Console: [Test and release > Advanced settings > Inline install](https://play.google.com/console/developers/app/advanced-distribution?tab=inlineInstalls). The link asks for the developer account and the game, then opens that tab. Turning it on accepts Google's terms. No API reads or changes it.
+- Turn it on once for each game in the Play Console: [Test and release > Advanced settings > Inline install](https://play.google.com/console/developers/app/advanced-distribution?tab=inlineInstalls). The link asks for the developer account and the game, then opens that tab. Turning it on accepts Google's terms.
+- Then tick **Inline install is on** in **Project Settings > RiseOn > Platform**, or run the CLI action `platform.inline-install.confirm` with `{"on":true}`. No API can check the Play Console, so every Android build reminds you until then: Unity's Build buttons show a window that can open the Console, tick it or skip this time, and builds from code, the CLI and CI log a warning. No build stops. The tick is saved in `ProjectSettings/RiseOnPlatform.asset` for the current package name: commit it. A project copied for another game is reminded again.
 - While it is off, a published game still gets the sheet, but over Google Play's home screen instead of over the game, and the player presses Back twice to return.
 - Open the page only when the player taps a button, and give no reward for it.
 - Google Play before version 40.4 opens the page in its own app instead, and Back can show its home screen before the game. A phone without Google Play opens the page in the browser.
