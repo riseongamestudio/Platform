@@ -109,11 +109,13 @@ namespace RiseOn.Platform {
         private static async UniTask<Result<PlatformCode>> OpenAsync(string operation, Func<IPlatform, UniTask<string>> open, CancellationToken token) {
             token.ThrowIfCancellationRequested();
             if (Installed == null) return Failure(operation, PlatformCode.Unsupported, Unsupported);
-            if (page == null) {
-                page = new UniTaskCompletionSource<Result<PlatformCode>>();
-                Run(operation, open, page).Forget();
+            // Kept, as a page that closes at once clears the field before this returns.
+            var opened = page;
+            if (opened == null) {
+                opened = page = new UniTaskCompletionSource<Result<PlatformCode>>();
+                Run(operation, open, opened).Forget();
             }
-            return await page.Task.AttachExternalCancellation(token);
+            return await opened.Task.AttachExternalCancellation(token);
 
             // Goes on when the caller stops waiting, as the page stays open.
             static async UniTaskVoid Run(string operation, Func<IPlatform, UniTask<string>> open, UniTaskCompletionSource<Result<PlatformCode>> done) {

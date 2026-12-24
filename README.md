@@ -38,7 +38,7 @@ Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep th
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
   "dependencies": {
-    "com.riseon.platform": "1.1.0"
+    "com.riseon.platform": "1.1.1"
   }
 }
 ```
@@ -66,7 +66,8 @@ On iOS the store page is found by the bundle identifier, so it works once the ga
 
 The page uses Google's [inline install](https://developer.android.com/distribute/marketing-tools/inline-installs), which Google calls a test feature:
 
-- The owner of the Play Console account accepts Google's [terms](https://developer.android.com/quality/core-value/app-eligibility). No API tells whether they did.
+- Turn it on once for each game in the Play Console: [Test and release > Advanced settings > Inline install](https://play.google.com/console/developers/app/advanced-distribution?tab=inlineInstalls). The link asks for the developer account and the game, then opens that tab. Turning it on accepts Google's terms. No API reads or changes it.
+- While it is off, a published game still gets the sheet, but over Google Play's home screen instead of over the game, and the player presses Back twice to return.
 - Open the page only when the player taps a button, and give no reward for it.
 - Google Play before version 40.4 opens the page in its own app instead, and Back can show its home screen before the game. A phone without Google Play opens the page in the browser.
 
