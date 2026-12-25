@@ -31,6 +31,18 @@ namespace RiseOn.Platform.Platforms.Editor {
             return UniTask.CompletedTask;
         }
 
+        // As on the device: iOS only closes the app.
+        public void Restart() {
+            if (!IsIOS) EditorApplication.playModeStateChanged += PlayAgain;
+            EditorApplication.ExitPlaymode();
+
+            static void PlayAgain(PlayModeStateChange state) {
+                if (state is not PlayModeStateChange.EnteredEditMode) return;
+                EditorApplication.playModeStateChanged -= PlayAgain;
+                EditorApplication.EnterPlaymode();
+            }
+        }
+
         public void ObservePlayer(Action<bool, long> changed) { }
     }
 }

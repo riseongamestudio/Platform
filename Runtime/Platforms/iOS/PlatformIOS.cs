@@ -43,6 +43,8 @@ namespace RiseOn.Platform.Platforms.IOS {
             open();
         });
 
+        public void Restart() { Application.Quit(); }
+
         public void ObservePlayer(Action<bool, long> changed) {
             notify = changed;
             ROPlatformObservePlayer(OnVisibility);

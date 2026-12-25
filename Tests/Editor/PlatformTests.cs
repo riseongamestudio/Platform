@@ -1,11 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
 using NUnit.Framework;
 using RiseOn.Core;
 using RiseOn.Platform.Platforms.Editor;
+using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace RiseOn.Platform.Tests {
     internal sealed class PlatformTests {
@@ -72,7 +75,26 @@ namespace RiseOn.Platform.Tests {
             Assert.Throws<ArgumentException>(() => PlatformSdk.OpenWebPageAsync("mailto:a@example.com").Forget());
         }
 
+        [Test] public async Task RestartWaitsForThePlayer() {
+            platform.Answers.Enqueue(-1);
+            var saves   = 0;
+            var restart = PlatformSdk.RestartAppAsync("t", "m", "Restart", () => {
+                ++saves;
+                throw new InvalidOperationException("The disk is full.");
+            }).AsTask();
+            LogAssert.Expect(LogType.Exception, new Regex("The disk is full."));
+            Assert.That(saves, Is.Zero, "Progress saved behind the dialog must still count.");
+            Assert.That(platform.Restarts, Is.Zero);
+            platform.Answers.Enqueue(0);
+            for (var i = 0; i < 200 && platform.Restarts == 0; i++) await Task.Delay(10);
+            Assert.That(platform.Restarts, Is.EqualTo(1), "A failed save must not leave the player in the dialog.");
+            Assert.That(saves, Is.EqualTo(1));
+            Assert.That(restart.IsCompleted, Is.False);
+        }
+
         private sealed class FakePlatform : IPlatform {
+            internal int Restarts;
+            public void Restart() { ++Restarts; }
             internal readonly Queue<int> Answers = new();
             internal readonly UniTaskCompletionSource<string> Page = new();
             internal int Opened;

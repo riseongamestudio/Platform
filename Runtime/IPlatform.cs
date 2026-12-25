@@ -14,6 +14,8 @@ namespace RiseOn.Platform {
         UniTask<string> OpenStorePageAsync();
         /// <summary>Starts watching, then calls <paramref name="open"/>. Completes when the player is back or did not leave.</summary>
         UniTask LeaveAsync(Action open);
+        /// <summary>Ends the app, and opens it again where the device allows that.</summary>
+        void Restart();
         /// <summary>Called once, for the whole session.</summary>
         void ObservePlayer(Action<bool, long> changed);
     }

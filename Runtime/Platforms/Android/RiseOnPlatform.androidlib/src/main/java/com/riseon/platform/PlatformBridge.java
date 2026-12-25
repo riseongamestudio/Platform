@@ -17,8 +17,11 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import java.io.File;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 /** Dialogs and pages for the C# side. Every listener is called once, on the UI thread. */
 public final class PlatformBridge {
@@ -178,6 +181,20 @@ public final class PlatformBridge {
             return start(activity, new Intent(Intent.ACTION_VIEW, page).setPackage("com.android.vending"))
                     || start(activity, view(page));
         });
+    }
+
+    /** Android's own way to start an app afresh. Files are safe; preferences that are still being written would be lost with the process. */
+    public static void restart(Activity activity) {
+        Set<String> names = new HashSet<>();
+        names.add(activity.getPackageName() + ".v2.playerprefs"); // Unity's, which may have no file yet.
+        String[] files = new File(activity.getDataDir(), "shared_prefs").list();
+        if (files != null) for (String file : files) if (file.endsWith(".xml")) names.add(file.substring(0, file.length() - 4));
+        // commit() also waits for every apply() before it.
+        for (String name : names) activity.getSharedPreferences(name, Context.MODE_PRIVATE).edit().commit();
+
+        Intent launch = activity.getPackageManager().getLaunchIntentForPackage(activity.getPackageName());
+        activity.startActivity(Intent.makeRestartActivityTask(launch.getComponent()));
+        Runtime.getRuntime().exit(0);
     }
 
     /** Waits for the player to leave for a screen that other code opens, and to come back. */

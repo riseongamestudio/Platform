@@ -49,6 +49,11 @@ namespace RiseOn.Platform.Platforms.Android {
             open();
         });
 
+        public void Restart() {
+            PlayerPrefs.Save();
+            Call("restart");
+        }
+
         public void ObservePlayer(Action<bool, long> changed) {
             using var visibility = new AndroidJavaClass(VisibilityClass);
             visibility.CallStatic("install", AndroidApplication.currentActivity, new VisibilityListener(changed));

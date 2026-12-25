@@ -41,6 +41,25 @@ namespace RiseOn.Platform {
             }
         }
 
+        /// <summary>For a change the running game cannot follow, such as another player's save. Shows the device's dialog with a single button, so the player cannot go on without it.<br/>
+        /// On Android the button starts the app again from the beginning. iOS lets no app do that, so there it closes the app and the player opens it again: choose the words by <see cref="IsIOS"/>.<br/>
+        /// Never completes. The game still runs behind the dialog, so save the player's progress in <paramref name="beforeRestart"/>.</summary>
+        /// <param name="beforeRestart">Runs once the player has pressed the button. The app restarts even when it throws.</param>
+        /// <exception cref="PlatformNotSupportedException">Not on Android, iOS or in the Editor.</exception>
+        public static async UniTask RestartAppAsync(string title, string message, string button, Func<UniTask> beforeRestart = null) {
+            await ShowAlertAsync(new PlatformAlert(title, message, new[] { new PlatformAlertAction(button) }));
+            if (beforeRestart != null) {
+                try {
+                    await beforeRestart();
+                } catch (Exception error) {
+                    Debug.LogException(error);
+                }
+                await UniTask.SwitchToMainThread();
+            }
+            Installed.Restart();
+            await UniTask.Never(CancellationToken.None);
+        }
+
         /// <summary>Shows a web page over the game, in the device's own browser, and completes when the player is back.<br/>
         /// Succeeds with <see cref="PlatformCode.Closed"/>. Canceling the token ends only this wait. While a page is open, a second call waits for that page.</summary>
         /// <param name="url">An http or https address.</param>

@@ -38,7 +38,7 @@ Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep th
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
   "dependencies": {
-    "com.riseon.platform": "1.3.0"
+    "com.riseon.platform": "1.4.0"
   }
 }
 ```
@@ -57,6 +57,7 @@ The package has no settings and needs no setup.
 | `ShowAlertAsync` | The device's dialog | The device's alert |
 | `OpenWebPageAsync` | The player's browser, in a tab over the game | Safari's page over the game |
 | `OpenStorePageAsync` | The game's Google Play page in [Google's sheet](#google-plays-page) | The game's App Store page over the game |
+| `RestartAppAsync` | A dialog with a single button that restarts the app | A dialog with a single button that [closes the app](#restarting-the-app) |
 
 Closing a page returns to the game at once, except Google Play's, which can show its [home screen](#google-plays-page) first. Coming back from any of them does not count as a new visit, so RiseOn Ads shows no App Open ad.
 
@@ -75,6 +76,23 @@ The page is Google's [inline install](https://developer.android.com/distribute/m
 - Only for such a game, turn on [Inline install](https://play.google.com/console/developers/app/advanced-distribution?tab=inlineInstalls) in the Play Console. For other games the choice can be ticked but changes nothing.
 - Open the page only when the player taps a button, and give no reward for it.
 - Google Play before version 40.4 opens the page in its own app instead, and Back can show its home screen before the game. A phone without Google Play opens the page in the browser.
+
+### Restarting the app
+
+For a change the running game cannot follow, such as another player's save. The dialog has one button, so the player cannot go on without it. iOS lets no app start itself again: the button closes it, and the player opens it again. The words are yours, so choose them by `IsIOS`:
+
+```csharp
+using Cysharp.Threading.Tasks;
+using RiseOn.Platform;
+
+public static class AccountRestart {
+    public static UniTask AskAsync() => PlatformSdk.IsIOS
+        ? PlatformSdk.RestartAppAsync("Account changed", "Close the game, then open it again.", "Close game")
+        : PlatformSdk.RestartAppAsync("Account changed", "Restart the game to continue.", "Restart");
+}
+```
+
+The game still runs behind the dialog. When it can save then, pass the save as `beforeRestart`: it runs once the player has pressed the button. `PlayerPrefs` are saved for you. Apple [advises against](https://developer.apple.com/library/archive/qa/qa1561/_index.html) apps that close themselves, so keep it for the rare case that needs it. In the Editor, Play mode starts again, or stops when it looks like iOS.
 
 ### In the Editor
 
@@ -121,6 +139,7 @@ public sealed class SettingsScreen : MonoBehaviour {
 | `PlatformSdk.ShowAlertAsync` | Shows the device's dialog and returns the index of the chosen action. |
 | `PlatformSdk.OpenWebPageAsync` | Opens a web page over the game and completes when the player is back. |
 | `PlatformSdk.OpenStorePageAsync` | The same for the game's store page. |
+| `PlatformSdk.RestartAppAsync` | Shows a dialog with a single button, then [restarts the app](#restarting-the-app); on iOS it closes it. |
 | `PlatformSdk.LeaveAsync` | For a screen that other code opens, such as the system's settings: marks it, opens it, and completes when the player is back. |
 | `PlatformSdk.ObservePlayer` | Tells when the player really leaves for the home screen or another app, and returns. A screen over the game is not a leave. |
 | `PlatformSdk.IsIOS`, `IsDark` | What the device is, or what the Editor stands in for. |

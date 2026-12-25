@@ -1,5 +1,9 @@
 # Change log
 
+## [1.4.0] - 2026-12-25
+
+- Add `PlatformSdk.RestartAppAsync`, for a change the running game cannot follow. A dialog with a single button restarts the app on Android. iOS lets no app do that, so there the button closes it.
+
 ## [1.3.0] - 2026-12-24
 
 - Removed the build reminder about Inline install, its settings page and its CLI action. Google lets only large games open its sheet right over the game, so turning it on changes nothing for the others. Delete `ProjectSettings/RiseOnPlatform.asset` if you have it.
