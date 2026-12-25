@@ -1,6 +1,7 @@
 #import <SafariServices/SafariServices.h>
 #import <StoreKit/StoreKit.h>
 #import <UIKit/UIKit.h>
+#import <UserNotifications/UserNotifications.h>
 #include <mach/mach_time.h>
 
 // Every function runs on the main thread, which is Unity's thread too.
@@ -177,6 +178,34 @@ extern "C" void ROPlatformOpenStorePage(int request, ROPlatformDone done) {
         [page loadProductWithParameters:@{SKStoreProductParameterITunesItemIdentifier: app} completionBlock:nil];
         ROPlatformPresentPage(page, ^{ done(request, 0, nullptr); });
     });
+}
+
+#pragma mark - Opening the app again
+
+static NSString *const ROPlatformReopen = @"com.riseon.platform.reopen";
+
+// iOS hides a notification that comes while the app is still open, and how long Unity takes to end the app depends on the game.
+// So the app keeps moving it later for as long as it lives, and it comes soon after the app has really ended.
+static void ROPlatformMoveReopen(UNNotificationContent *content, dispatch_block_t scheduled) {
+    UNNotificationTrigger *soon = [UNTimeIntervalNotificationTrigger triggerWithTimeInterval:1.5 repeats:NO];
+    UNNotificationRequest *reopen = [UNNotificationRequest requestWithIdentifier:ROPlatformReopen content:content trigger:soon];
+    [UNUserNotificationCenter.currentNotificationCenter addNotificationRequest:reopen withCompletionHandler:^(NSError *error) { if (scheduled) scheduled(); }];
+    // Not on the main thread, which stands still while the app ends.
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 300 * NSEC_PER_MSEC), dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{ ROPlatformMoveReopen(content, nil); });
+}
+
+// Without the player's permission it never shows, which is no error: the dialog already told them to open the app.
+extern "C" void ROPlatformScheduleReopen(int request, const char *text, ROPlatformDone done) {
+    UNMutableNotificationContent *content = [UNMutableNotificationContent new];
+    content.body = @(text);
+    ROPlatformMoveReopen(content, ^{ dispatch_async(dispatch_get_main_queue(), ^{ done(request, 0, nullptr); }); });
+}
+
+// The player may have opened the app by its icon instead.
+extern "C" void ROPlatformClearReopen() {
+    UNUserNotificationCenter *center = UNUserNotificationCenter.currentNotificationCenter;
+    [center removePendingNotificationRequestsWithIdentifiers:@[ROPlatformReopen]];
+    [center removeDeliveredNotificationsWithIdentifiers:@[ROPlatformReopen]];
 }
 
 #pragma mark - Leaving and coming back

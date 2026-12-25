@@ -1,5 +1,9 @@
 # Change log
 
+## [1.5.0] - 2026-12-25
+
+- iOS: `RestartAppAsync` can show a notification right after the app closes, which opens it again when tapped. Pass its words as `reopen`. Only players who already allowed notifications see it.
+
 ## [1.4.0] - 2026-12-25
 
 - Add `PlatformSdk.RestartAppAsync`, for a change the running game cannot follow. A dialog with a single button restarts the app on Android. iOS lets no app do that, so there the button closes it.

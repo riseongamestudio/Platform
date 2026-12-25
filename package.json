@@ -1,10 +1,10 @@
 {
   "name": "com.riseon.platform",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "displayName": "RiseOn Platform",
   "description": "What RiseOn packs share of iOS and Android: dialogs, web and store pages over the game, and when the player leaves and returns.",
   "unity": "6000.7",
-  "documentationUrl": "https://github.com/riseongamestudio/Platform/blob/v1.4.0/README.md",
+  "documentationUrl": "https://github.com/riseongamestudio/Platform/blob/v1.5.0/README.md",
   "author": {
     "name": "RiseOn"
   },

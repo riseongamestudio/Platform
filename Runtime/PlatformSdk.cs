@@ -45,8 +45,9 @@ namespace RiseOn.Platform {
         /// On Android the button starts the app again from the beginning. iOS lets no app do that, so there it closes the app and the player opens it again: choose the words by <see cref="IsIOS"/>.<br/>
         /// Never completes. The game still runs behind the dialog, so save the player's progress in <paramref name="beforeRestart"/>.</summary>
         /// <param name="beforeRestart">Runs once the player has pressed the button. The app restarts even when it throws.</param>
+        /// <param name="reopen">On iOS, the words of a notification that comes right after and opens the app when tapped. Only players who already allowed notifications see it; nobody is asked. Null for none.</param>
         /// <exception cref="PlatformNotSupportedException">Not on Android, iOS or in the Editor.</exception>
-        public static async UniTask RestartAppAsync(string title, string message, string button, Func<UniTask> beforeRestart = null) {
+        public static async UniTask RestartAppAsync(string title, string message, string button, Func<UniTask> beforeRestart = null, string reopen = null) {
             await ShowAlertAsync(new PlatformAlert(title, message, new[] { new PlatformAlertAction(button) }));
             if (beforeRestart != null) {
                 try {
@@ -56,7 +57,7 @@ namespace RiseOn.Platform {
                 }
                 await UniTask.SwitchToMainThread();
             }
-            Installed.Restart();
+            Installed.Restart(string.IsNullOrWhiteSpace(reopen) ? null : reopen);
             await UniTask.Never(CancellationToken.None);
         }
 

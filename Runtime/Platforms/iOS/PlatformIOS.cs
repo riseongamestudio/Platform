@@ -19,7 +19,9 @@ namespace RiseOn.Platform.Platforms.IOS {
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Install() {
-            if (Application.platform is RuntimePlatform.IPhonePlayer) PlatformSdk.Install(new PlatformIOS());
+            if (Application.platform is not RuntimePlatform.IPhonePlayer) return;
+            PlatformSdk.Install(new PlatformIOS());
+            ROPlatformClearReopen();
         }
 
         public bool IsIOS => true;
@@ -43,7 +45,14 @@ namespace RiseOn.Platform.Platforms.IOS {
             open();
         });
 
-        public void Restart() { Application.Quit(); }
+        public void Restart(string reopen) {
+            Run(reopen).Forget();
+
+            static async UniTaskVoid Run(string reopen) {
+                if (reopen != null) await Open(id => ROPlatformScheduleReopen(id, reopen, OnDone));
+                Application.Quit();
+            }
+        }
 
         public void ObservePlayer(Action<bool, long> changed) {
             notify = changed;
@@ -82,6 +91,12 @@ namespace RiseOn.Platform.Platforms.IOS {
         [DllImport("__Internal")]
         [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool ROPlatformIsDark();
+
+        [DllImport("__Internal")]
+        private static extern void ROPlatformScheduleReopen(int request, string text, Done done);
+
+        [DllImport("__Internal")]
+        private static extern void ROPlatformClearReopen();
 
         [DllImport("__Internal")]
         private static extern void ROPlatformOpenWebPage(int request, string url, Done done);

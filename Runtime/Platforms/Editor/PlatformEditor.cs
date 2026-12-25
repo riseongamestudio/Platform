@@ -32,7 +32,7 @@ namespace RiseOn.Platform.Platforms.Editor {
         }
 
         // As on the device: iOS only closes the app.
-        public void Restart() {
+        public void Restart(string reopen) {
             if (!IsIOS) EditorApplication.playModeStateChanged += PlayAgain;
             EditorApplication.ExitPlaymode();
 

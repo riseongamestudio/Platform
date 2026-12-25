@@ -49,7 +49,7 @@ namespace RiseOn.Platform.Platforms.Android {
             open();
         });
 
-        public void Restart() {
+        public void Restart(string reopen) {
             PlayerPrefs.Save();
             Call("restart");
         }

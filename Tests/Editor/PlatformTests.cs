@@ -94,7 +94,7 @@ namespace RiseOn.Platform.Tests {
 
         private sealed class FakePlatform : IPlatform {
             internal int Restarts;
-            public void Restart() { ++Restarts; }
+            public void Restart(string reopen) { ++Restarts; }
             internal readonly Queue<int> Answers = new();
             internal readonly UniTaskCompletionSource<string> Page = new();
             internal int Opened;

@@ -38,7 +38,7 @@ Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep th
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
   "dependencies": {
-    "com.riseon.platform": "1.4.0"
+    "com.riseon.platform": "1.5.0"
   }
 }
 ```
@@ -87,12 +87,16 @@ using RiseOn.Platform;
 
 public static class AccountRestart {
     public static UniTask AskAsync() => PlatformSdk.IsIOS
-        ? PlatformSdk.RestartAppAsync("Account changed", "Close the game, then open it again.", "Close game")
+        ? PlatformSdk.RestartAppAsync("Account changed", "Close the game, then open it again.", "Close game", reopen: "Tap to continue playing.")
         : PlatformSdk.RestartAppAsync("Account changed", "Restart the game to continue.", "Restart");
 }
 ```
 
-The game still runs behind the dialog. When it can save then, pass the save as `beforeRestart`: it runs once the player has pressed the button. `PlayerPrefs` are saved for you. Apple [advises against](https://developer.apple.com/library/archive/qa/qa1561/_index.html) apps that close themselves, so keep it for the rare case that needs it. In the Editor, Play mode starts again, or stops when it looks like iOS.
+The game still runs behind the dialog. When it can save then, pass the save as `beforeRestart`: it runs once the player has pressed the button. `PlayerPrefs` are saved for you.
+
+On iOS, pass `reopen`, such as "Tap to continue playing", to show a notification right after the app closes. Tapping it opens the app again. Only players who already allowed notifications see it: the package never asks for the permission, so keep the words of the dialog complete without it. It needs no other package, and RiseOn Notification does not report it to the game.
+
+Apple [advises against](https://developer.apple.com/library/archive/qa/qa1561/_index.html) apps that close themselves, so keep it for the rare case that needs it. In the Editor, Play mode starts again, or stops when it looks like iOS.
 
 ### In the Editor
 
