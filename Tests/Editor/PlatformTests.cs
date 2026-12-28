@@ -36,9 +36,12 @@ namespace RiseOn.Platform.Tests {
             var pair = new PlatformAlert("t", "m", new[] { new PlatformAlertAction("Update"), new PlatformAlertAction("Later", PlatformAlertActionStyle.Cancel) });
             CollectionAssert.AreEqual(new[] { 1, 0 }, AlertStandIn.Order(pair, true));
             CollectionAssert.AreEqual(new[] { 1, 0 }, AlertStandIn.Order(pair, false));
+            var loss = new PlatformAlert("t", "m", new[] { new PlatformAlertAction("Delete", PlatformAlertActionStyle.Destructive), new PlatformAlertAction("Cancel", PlatformAlertActionStyle.Cancel) });
+            CollectionAssert.AreEqual(new[] { 1, 0 }, AlertStandIn.Order(loss, false));
         }
 
         [Test] public async Task AlertWaitsForAScreen() {
+            AssumeTimePasses();
             platform.Answers.Enqueue(-1);
             platform.Answers.Enqueue(1);
             Assert.That(await PlatformSdk.ShowAlertAsync(new PlatformAlert("t", "m", new[] { new PlatformAlertAction("1"), new PlatformAlertAction("2") })), Is.EqualTo(1));
@@ -76,6 +79,7 @@ namespace RiseOn.Platform.Tests {
         }
 
         [Test] public async Task RestartWaitsForThePlayer() {
+            AssumeTimePasses();
             platform.Answers.Enqueue(-1);
             var saves   = 0;
             var restart = PlatformSdk.RestartAppAsync("t", "m", "Restart", () => {
@@ -91,6 +95,9 @@ namespace RiseOn.Platform.Tests {
             Assert.That(saves, Is.EqualTo(1));
             Assert.That(restart.IsCompleted, Is.False);
         }
+
+        // UniTask's clock stands still in Edit mode while scripts wait to compile, as after a test that wrote some.
+        private static void AssumeTimePasses() { Assume.That(UnityEditor.EditorApplication.isCompiling, Is.False); }
 
         private sealed class FakePlatform : IPlatform {
             internal int Restarts;

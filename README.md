@@ -38,7 +38,7 @@ Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep th
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
   "dependencies": {
-    "com.riseon.platform": "1.5.0"
+    "com.riseon.platform": "1.6.0"
   }
 }
 ```
@@ -104,6 +104,7 @@ Apple [advises against](https://developer.apple.com/library/archive/qa/qa1561/_i
 |---|---|
 | Look | iOS or Android, as the active build target is; light or dark, as the Editor's theme is |
 | Dialog | A stand-in that returns the chosen action |
+| Permission | A stand-in of the system's question, for the packs that ask one. The game stops behind it, as on a device |
 | Web page | The page itself, which can be scrolled and tapped, at the size of the Game view |
 | Store page | A stand-in with the game's name and icon. On Android, closing it shows Google Play's home screen first, as on a phone |
 
@@ -148,6 +149,7 @@ public sealed class SettingsScreen : MonoBehaviour {
 | `PlatformSdk.ObservePlayer` | Tells when the player really leaves for the home screen or another app, and returns. A screen over the game is not a leave. |
 | `PlatformSdk.IsIOS`, `IsDark` | What the device is, or what the Editor stands in for. |
 | `PlatformStandIn` | Editor only: base class for a pack's own stand-in of a system or store screen. |
+| `PermissionStandIn.AskAsync` | Editor only: the system's question whether the game may do something, such as send notifications. |
 
 `OpenWebPageAsync` and `OpenStorePageAsync` return a `PlatformCode`:
 

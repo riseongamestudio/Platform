@@ -1,5 +1,12 @@
 # Change log
 
+## [1.6.0] - 2026-12-28
+
+- Add `PermissionStandIn`, the Editor's stand-in of the question iOS and Android ask before a permission, for packs that ask one.
+- In the Editor, the two buttons of an iOS dialog stand one under another when a label does not fit in half the dialog, as on a device.
+- Android: the dialog has Material 3's round corners and plain-case buttons on every phone. It is still the system's own, but many phone makers leave its old square corners and capitals. The buttons now fit side by side more often.
+- Android: a dialog with a cancel and a destructive action shows them together at its end, the cancel one first.
+
 ## [1.5.0] - 2026-12-25
 
 - iOS: `RestartAppAsync` can show a notification right after the app closes, which opens it again when tapped. Pass its words as `reopen`. Only players who already allowed notifications see it.

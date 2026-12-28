@@ -29,6 +29,18 @@ namespace RiseOn.Platform {
         /// <summary>More than three actions, or a label with a second line, go one under another instead of side by side.</summary>
         internal bool IsList => Actions.Count > 3 || Actions.Any(action => action.Label.Contains('\n'));
 
+        /// <summary>The actions of an Android dialog, from its end to its start: the main one, the cancel one, the one that is left.</summary>
+        internal int[] AndroidOrder {
+            get {
+                var main = Enumerable.Range(0, Actions.Count).OrderBy(i => Actions[i].Style switch {
+                    PlatformAlertActionStyle.Default     => 0,
+                    PlatformAlertActionStyle.Destructive => 1,
+                    _                                    => 2
+                }).First();
+                return Enumerable.Range(0, Actions.Count).OrderBy(i => i == main ? 0 : Actions[i].Style is PlatformAlertActionStyle.Cancel ? 1 : 2).ToArray();
+            }
+        }
+
         public PlatformAlert(string title, string message, IReadOnlyList<PlatformAlertAction> actions) {
             if (actions == null || actions.Count == 0) throw new ArgumentException("An alert needs an action.", nameof(actions));
             var copy = actions.ToArray();

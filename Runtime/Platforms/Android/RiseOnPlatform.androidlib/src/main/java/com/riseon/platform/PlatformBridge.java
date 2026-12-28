@@ -47,16 +47,16 @@ public final class PlatformBridge {
         return (context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
     }
 
-    public static void showAlert(Activity activity, int id, String title, String message, String[] labels, int[] styles, boolean[] enabled, boolean list, Listener listener) {
+    /** @param order The actions from the end of the row to its start, or null to put them one under another. */
+    public static void showAlert(Activity activity, int id, String title, String message, String[] labels, int[] styles, boolean[] enabled, int[] order, Listener listener) {
         activity.runOnUiThread(() -> {
             if (activity.isFinishing() || activity.isDestroyed()) {
                 listener.onDone(-1, null);
                 return;
             }
-            int theme = isDark(activity) ? android.R.style.Theme_DeviceDefault_Dialog_Alert : android.R.style.Theme_DeviceDefault_Light_Dialog_Alert;
-            AlertDialog.Builder builder = new AlertDialog.Builder(activity, theme).setTitle(title).setCancelable(false);
-            if (list) showList(activity, builder, id, message, labels, styles, enabled, listener);
-            else showRow(builder, id, message, labels, styles, enabled, listener);
+            AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.RiseOnAlert).setTitle(title).setCancelable(false);
+            if (order == null) showList(activity, builder, id, message, labels, styles, enabled, listener);
+            else showRow(builder, id, message, labels, styles, enabled, order, listener);
         });
     }
 
@@ -67,33 +67,17 @@ public final class PlatformBridge {
         });
     }
 
-    private static void showRow(AlertDialog.Builder builder, int id, String message, String[] labels, int[] styles, boolean[] enabled, Listener listener) {
-        int[] roles = new int[labels.length];
-        boolean positive = false, negative = false, neutral = false;
-        for (int i = 0; i < labels.length; i++) {
-            if (styles[i] == CANCEL && !negative) roles[i] = DialogInterface.BUTTON_NEGATIVE;
-            else if (styles[i] == DESTRUCTIVE && !neutral) roles[i] = DialogInterface.BUTTON_NEUTRAL;
-            else if (!positive) roles[i] = DialogInterface.BUTTON_POSITIVE;
-            else roles[i] = neutral ? DialogInterface.BUTTON_NEGATIVE : DialogInterface.BUTTON_NEUTRAL;
-
-            DialogInterface.OnClickListener choose = choose(id, i, listener);
-            if (roles[i] == DialogInterface.BUTTON_POSITIVE) {
-                positive = true;
-                builder.setPositiveButton(labels[i], choose);
-            } else if (roles[i] == DialogInterface.BUTTON_NEGATIVE) {
-                negative = true;
-                builder.setNegativeButton(labels[i], choose);
-            } else {
-                neutral = true;
-                builder.setNeutralButton(labels[i], choose);
-            }
-        }
+    private static void showRow(AlertDialog.Builder builder, int id, String message, String[] labels, int[] styles, boolean[] enabled, int[] order, Listener listener) {
+        int[] roles = {DialogInterface.BUTTON_POSITIVE, DialogInterface.BUTTON_NEGATIVE, DialogInterface.BUTTON_NEUTRAL};
+        builder.setPositiveButton(labels[order[0]], choose(id, order[0], listener));
+        if (order.length > 1) builder.setNegativeButton(labels[order[1]], choose(id, order[1], listener));
+        if (order.length > 2) builder.setNeutralButton(labels[order[2]], choose(id, order[2], listener));
         AlertDialog dialog = builder.setMessage(message).show();
         alerts.put(id, dialog);
-        for (int i = 0; i < roles.length; i++) {
+        for (int i = 0; i < order.length; i++) {
             Button button = dialog.getButton(roles[i]);
-            button.setEnabled(enabled[i]);
-            if (styles[i] == DESTRUCTIVE) warn(button);
+            button.setEnabled(enabled[order[i]]);
+            if (styles[order[i]] == DESTRUCTIVE) warn(button);
         }
     }
 
@@ -105,7 +89,7 @@ public final class PlatformBridge {
         body.setPadding(side, side / 3, side, 0);
         TextView text = new TextView(builder.getContext());
         text.setText(message);
-        text.setTextAppearance(android.R.style.TextAppearance_DeviceDefault_Small);
+        text.setTextAppearance(android.R.style.TextAppearance_Material_Subhead);
         body.addView(text);
         ScrollView scroll = new ScrollView(builder.getContext());
         scroll.addView(body);
@@ -119,7 +103,6 @@ public final class PlatformBridge {
             }
             int index = i;
             Button button = new Button(builder.getContext(), null, android.R.attr.buttonBarButtonStyle);
-            button.setAllCaps(false);
             button.setText(labels[i]);
             button.setEnabled(enabled[i]);
             if (styles[i] == DESTRUCTIVE) warn(button);

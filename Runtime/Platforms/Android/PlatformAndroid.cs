@@ -35,7 +35,7 @@ namespace RiseOn.Platform.Platforms.Android {
                 if (chosen.TrySetCanceled(token)) Call("dismissAlert", id);
             });
             Call("showAlert", id, alert.Title, alert.Message, alert.Actions.Select(action => action.Label).ToArray(), alert.Actions.Select(action => (int) action.Style).ToArray()
-               , alert.Actions.Select(action => action.Enabled).ToArray(), alert.IsList, new Listener(chosen));
+               , alert.Actions.Select(action => action.Enabled).ToArray(), alert.IsList ? null : alert.AndroidOrder, new Listener(chosen));
             var (value, _) = await chosen.Task;
             await UniTask.SwitchToMainThread();
             return value;

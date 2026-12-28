@@ -4,7 +4,7 @@ using UnityEngine.UIElements;
 namespace RiseOn.Platform.Platforms.Editor {
     /// <summary>The marks of the systems' own screens, drawn so that they stay sharp at any size.</summary>
     public sealed class StandInIcon : VisualElement {
-        public enum Mark { Star, FilledStar, Close, Down, Back, Reload, Compass, Lock, GooglePlay }
+        public enum Mark { Star, FilledStar, Close, Down, Back, Reload, Compass, Lock, Bell, Hand, GooglePlay }
 
         private readonly Mark mark;
         private readonly Color color;
@@ -73,6 +73,44 @@ namespace RiseOn.Platform.Platforms.Editor {
                     painter.BezierCurveTo(At(8, 1.6f), At(16, 1.6f), At(16, 7));
                     painter.LineTo(At(16, 11));
                     painter.Stroke();
+                    break;
+                case Mark.Bell:
+                    painter.BeginPath();
+                    painter.MoveTo(At(4, 19));
+                    painter.LineTo(At(4, 17));
+                    painter.LineTo(At(6, 17));
+                    painter.LineTo(At(6, 10));
+                    painter.BezierCurveTo(At(6, 7.2f), At(7.8f, 5), At(10.5f, 4.3f));
+                    painter.LineTo(At(10.5f, 3.6f));
+                    painter.Arc(At(12, 3.6f), 1.5f * unit, 180, 360);
+                    painter.LineTo(At(13.5f, 4.3f));
+                    painter.BezierCurveTo(At(16.2f, 5), At(18, 7.2f), At(18, 10));
+                    painter.LineTo(At(18, 17));
+                    painter.LineTo(At(20, 17));
+                    painter.LineTo(At(20, 19));
+                    painter.ClosePath();
+                    painter.Fill();
+                    painter.BeginPath();
+                    painter.Arc(At(12, 20), 2 * unit, 0, 180);
+                    painter.ClosePath();
+                    painter.Fill();
+                    // It rings.
+                    painter.lineCap = LineCap.Butt;
+                    foreach (var side in new[] { -1, 1 }) {
+                        painter.BeginPath();
+                        painter.MoveTo(At(12 + side * 9, 10));
+                        painter.BezierCurveTo(At(12 + side * 9, 7), At(12 + side * 7.8f, 4.6f), At(12 + side * 5.6f, 2.8f));
+                        painter.Stroke();
+                    }
+                    break;
+                case Mark.Hand:
+                    painter.lineWidth = 2.6f * unit;
+                    Line((8.4f, 13), (8.4f, 5.6f));
+                    Line((11.4f, 12), (11.4f, 3.4f));
+                    Line((14.4f, 12), (14.4f, 4.4f));
+                    Line((17.4f, 13), (17.4f, 7));
+                    Line((4.6f, 12.6f), (8.6f, 17.6f));
+                    Shape(color, (7.1f, 11.5f), (18.7f, 11.5f), (18.7f, 16), (17, 20), (14, 21.6f), (11, 21.4f), (8.4f, 19.4f), (7.1f, 16.5f));
                     break;
                 case Mark.GooglePlay:
                     Shape(new Color32(0x42, 0x85, 0xF4, 255), (4, 2), (13, 12), (4, 22));
