@@ -13,12 +13,12 @@ namespace RiseOn.Platform.Platforms.Editor {
         private readonly PermissionQuestion question;
         private readonly UniTaskCompletionSource<bool?> answer = new();
 
-        private PermissionStandIn(PermissionQuestion question) { this.question = question; }
+        internal PermissionStandIn(PermissionQuestion question) { this.question = question; }
 
         protected override Place Position => Place.Center;
-        protected override float Width => Look.IsIOS ? 320 : 350;
+        protected override float Width => Look.IsIOS ? 320 : 560;
         protected override float Dim => AlertStandIn.DimOf(Look);
-        protected override Color Background => Look.IsIOS ? AlertStandIn.CardOf(Look) : Look.IsDark ? new Color32(0x3C, 0x40, 0x43, 255) : new Color32(0xEE, 0xED, 0xF4, 255);
+        protected override Color Background => Look.IsIOS ? AlertStandIn.CardOf(Look) : Look.Colors.SurfaceContainerHigh;
 
         /// <returns>Null when the player leaves the question unanswered with Android's Back. iOS always wants an answer.</returns>
         public static async UniTask<bool?> AskAsync(PermissionQuestion question, CancellationToken token = default) {
@@ -86,28 +86,22 @@ namespace RiseOn.Platform.Platforms.Editor {
         }
 
         private VisualElement DrawAndroid() {
-            var icon = new StandInIcon(question.AndroidIcon, 28, Look.IsDark ? new Color32(0x94, 0xAA, 0xE4, 255) : new Color32(0x47, 0x5D, 0x92, 255));
+            var colors = Look.Colors;
+            var icon = new StandInIcon(question.AndroidIcon, 32, colors.Primary);
             icon.style.alignSelf = Align.Center;
-            // Unity spreads bold letters, which Android does not.
-            var title = Text(question.AndroidTitle.Replace("<b>", "<b><cspace=-0.07em>").Replace("</b>", "</cspace></b>"), 19, Look.Ink);
-            title.enableRichText          = true;
-            title.style.unityTextAlign    = TextAnchor.MiddleCenter;
-            title.style.marginTop         = 18;
-            title.style.marginBottom      = 24;
-            title.style.marginLeft        = title.style.marginRight = 16;
-            var allow = Choice("Allow", 12, 4, true);
-            var deny  = Choice("Don’t allow", 4, 12, false);
-            deny.style.marginTop = 4;
-            var card = Column(icon, title, allow, deny);
-            Pad(card, 23, 24);
+            var title = Title(question.AndroidTitle.Replace("<b>", "").Replace("</b>", ""));
+            title.style.unityTextAlign = TextAnchor.MiddleCenter;
+            title.style.marginTop = 16;
+            var scroll = ScrollContent(icon, title);
+            var allow = ActionButton("Allow", PlatformDialogStyle.ButtonRole.Main, () => Answer(true));
+            var deny = ActionButton("Don’t allow", PlatformDialogStyle.ButtonRole.Other, () => Answer(false));
+            var actions = Column(allow, deny);
+            PlatformDialogStyle.Actions(actions, allow, deny, true);
+            var card = Column(scroll, actions);
+            PlatformDialogStyle.Card(card, colors);
+            card.style.paddingBottom = 12;
+            deny.style.marginBottom = 8;
             return card;
-
-            // The same light blue in both themes.
-            Button Choice(string label, float top, float bottom, bool allowed) {
-                var button = Button(label, 14, new Color32(0x1A, 0x1B, 0x20, 255), new Color32(0xD9, 0xE2, 0xFF, 255), 55, 0, () => Answer(allowed));
-                Round(button, top, bottom);
-                return button;
-            }
         }
 
         private void Answer(bool? allowed) {

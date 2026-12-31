@@ -1,5 +1,11 @@
 # Change log
 
+## [1.7.0] - 2026-12-31
+
+### Changed
+
+- Android dialogs own their Material layout and wallpaper palette; shared semantic colors and a color-change event are available to packs. Editor stand-ins use the same colors and pills.
+
 ## [1.6.0] - 2026-12-28
 
 - Add `PermissionStandIn`, the Editor's stand-in of the question iOS and Android ask before a permission, for packs that ask one.

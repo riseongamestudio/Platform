@@ -16,7 +16,15 @@ namespace RiseOn.Platform.Platforms.Android {
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Install() {
-            if (Application.platform is RuntimePlatform.Android) PlatformSdk.Install(new PlatformAndroid());
+            if (Application.platform is RuntimePlatform.Android) {
+                PlatformSdk.Install(new PlatformAndroid());
+                PlatformSdk.ReadColors = ReadColors;
+            }
+        }
+
+        private static PlatformColors ReadColors() {
+            using var bridge = new AndroidJavaClass(BridgeClass);
+            return new PlatformColors(bridge.CallStatic<int[]>("colors", AndroidApplication.currentActivity, PlatformColors.Default(false, false).ToArray(), PlatformColors.Default(false, true).ToArray()));
         }
 
         public bool IsIOS => false;
@@ -35,7 +43,7 @@ namespace RiseOn.Platform.Platforms.Android {
                 if (chosen.TrySetCanceled(token)) Call("dismissAlert", id);
             });
             Call("showAlert", id, alert.Title, alert.Message, alert.Actions.Select(action => action.Label).ToArray(), alert.Actions.Select(action => (int) action.Style).ToArray()
-               , alert.Actions.Select(action => action.Enabled).ToArray(), alert.IsList ? null : alert.AndroidOrder, new Listener(chosen));
+               , alert.Actions.Select(action => action.Enabled).ToArray(), alert.IsList ? null : alert.AndroidOrder, PlatformColors.Default(false, false).ToArray(), PlatformColors.Default(false, true).ToArray(), new Listener(chosen));
             var (value, _) = await chosen.Task;
             await UniTask.SwitchToMainThread();
             return value;

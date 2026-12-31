@@ -22,6 +22,64 @@ namespace RiseOn.Platform.Tests {
 
         [TearDown] public void TearDown() { PlatformSdk.Install(before); }
 
+        [Test] public async Task ColorObserversReceiveChangesAndCanUnsubscribe() {
+            var source = PlatformColors.Default(false, false);
+            var beforeReader = PlatformSdk.ReadColors;
+            var calls = 0;
+            var observed = default(PlatformColors);
+            void Changed(PlatformColors value) { calls++; observed = value; }
+            PlatformSdk.ReadColors = () => source;
+            PlatformSdk.ColorsChanged += Changed;
+            try {
+                source = PlatformColors.Default(false, true);
+                for (var i = 0; i < 100 && calls == 0; i++) await Task.Delay(10);
+                Assert.That(calls, Is.EqualTo(1));
+                Assert.That(observed.Equals(source), Is.True);
+                PlatformSdk.ColorsChanged -= Changed;
+                source = PlatformColors.Default(false, false);
+                await Task.Delay(300);
+                Assert.That(calls, Is.EqualTo(1));
+            } finally {
+                PlatformSdk.ColorsChanged -= Changed;
+                PlatformSdk.ReadColors = beforeReader;
+            }
+        }
+
+        [Test] public void AndroidDefaultsUseAospSemanticRoles() {
+            var light = PlatformColors.Default(false, false);
+            var dark = PlatformColors.Default(false, true);
+            Assert.That(UnityEngine.ColorUtility.ToHtmlStringRGB(light.Primary), Is.EqualTo("445E91"));
+            Assert.That(UnityEngine.ColorUtility.ToHtmlStringRGB(dark.Primary), Is.EqualTo("ADC6FF"));
+            Assert.That(UnityEngine.ColorUtility.ToHtmlStringRGB(light.SurfaceContainerHigh), Is.EqualTo("E9E7EC"));
+            Assert.That(UnityEngine.ColorUtility.ToHtmlStringRGB(dark.SurfaceContainerHigh), Is.EqualTo("292A2D"));
+            Assert.That(light.Equals(PlatformColors.Default(false, false)), Is.True);
+            Assert.That(light.Equals(dark), Is.False);
+        }
+
+        [Test] public void AndroidAlertKeepsActionsOutsideTheTextScroller() {
+            var alert = new PlatformAlert("Title", new string('x', 10000), new[] { new PlatformAlertAction("Continue") });
+            var tree = new AlertStandIn(alert).Render(new PlatformLook(false, false));
+            var scroll = UnityEngine.UIElements.UQueryExtensions.Q<UnityEngine.UIElements.ScrollView>(tree);
+            var button = UnityEngine.UIElements.UQueryExtensions.Q<UnityEngine.UIElements.Button>(tree);
+            Assert.That(scroll, Is.Not.Null);
+            Assert.That(scroll.Contains(button), Is.False);
+        }
+
+        [Test] public void MaterialActionsStackMainFirstAndCancelLast() {
+            var colors = PlatformColors.Default(false, false);
+            var cancel = PlatformDialogStyle.Button("Cancel", () => { }, colors);
+            var other = PlatformDialogStyle.Button("Another choice", () => { }, colors);
+            var main = PlatformDialogStyle.Button("Continue", () => { }, colors, PlatformDialogStyle.ButtonRole.Main);
+            var row = new UnityEngine.UIElements.VisualElement();
+            row.Add(cancel);
+            row.Add(other);
+            row.Add(main);
+            PlatformDialogStyle.Actions(row, main, cancel, true);
+            Assert.That(row[0], Is.SameAs(main));
+            Assert.That(row[2], Is.SameAs(cancel));
+            Assert.That(main.style.height.value.value, Is.EqualTo(48));
+        }
+
         [Test] public void AlertsRefuseWhatADeviceCannotShow() {
             var cancel = new PlatformAlertAction("Later", PlatformAlertActionStyle.Cancel);
             Assert.Throws<ArgumentException>(() => new PlatformAlert("t", "m", new PlatformAlertAction[1]));

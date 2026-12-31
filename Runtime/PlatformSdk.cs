@@ -26,6 +26,45 @@ namespace RiseOn.Platform {
         /// <summary>Whether the player's device uses its dark theme.</summary>
         public static bool IsDark => Installed is { IsDark: true };
 
+        internal static Func<PlatformColors> ReadColors;
+        private static Action<PlatformColors> colorsChanged;
+        private static bool watchingColors;
+        private static int colorGeneration;
+
+        /// <summary>Wallpaper colors on Android; the platform defaults in the Editor and on iOS.</summary>
+        public static PlatformColors Colors => ReadColors?.Invoke() ?? PlatformColors.Default(IsIOS, IsDark);
+
+        /// <summary>Runs on Unity's main thread when colors or the light/dark appearance changes.</summary>
+        public static event Action<PlatformColors> ColorsChanged {
+            add {
+                colorsChanged += value;
+                if (!watchingColors) WatchColors().Forget();
+            }
+            remove { colorsChanged -= value; }
+        }
+
+        private static async UniTaskVoid WatchColors() {
+            watchingColors = true;
+            var generation = colorGeneration;
+            var previous = Colors;
+            var dark = IsDark;
+            while (colorsChanged != null && generation == colorGeneration) {
+                await UniTask.Delay(250, DelayType.Realtime);
+                if (generation != colorGeneration) return;
+                var current = Colors;
+                if (previous.Equals(current) && dark == IsDark) continue;
+                previous = current;
+                dark = IsDark;
+                var handlers = colorsChanged;
+                if (handlers == null) continue;
+                foreach (Action<PlatformColors> handler in handlers.GetInvocationList()) {
+                    try { handler(current); }
+                    catch (Exception error) { Debug.LogException(error); }
+                }
+            }
+            watchingColors = false;
+        }
+
         /// <summary>Shows the device's dialog at once, over anything already on the screen, and returns the index of the chosen action.<br/>
         /// Canceling the token closes the dialog. While the app has no screen to show it on, it waits for one.</summary>
         /// <exception cref="PlatformNotSupportedException">Not on Android, iOS or in the Editor.</exception>
@@ -174,6 +213,9 @@ namespace RiseOn.Platform {
             observers = null;
             observing = false;
             page      = null;
+            ++colorGeneration;
+            colorsChanged = null;
+            watchingColors = false;
         }
     }
 }

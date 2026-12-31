@@ -85,9 +85,8 @@ namespace RiseOn.Platform.Platforms.Editor {
         }
 
         protected void Redraw() {
-            Look = PlatformLook.Current;
             frame.Clear();
-            frame.Add(Draw());
+            frame.Add(Render(PlatformLook.Current));
             scrim.style.backgroundColor = PlatformLook.Clear(0, Dim, .5f);
             frame.style.backgroundColor = Background;
             frame.style.color           = Look.Ink;
@@ -104,6 +103,11 @@ namespace RiseOn.Platform.Platforms.Editor {
             frame.style.flexGrow       = Position is Place.Sheet or Place.Full ? 1 : 0;
             frame.style.flexShrink     = Position is Place.Sheet or Place.Full ? 1 : 0;
             Fit();
+        }
+
+        internal VisualElement Render(PlatformLook look) {
+            Look = look;
+            return Draw();
         }
 
         protected void Close() {
@@ -142,6 +146,17 @@ namespace RiseOn.Platform.Platforms.Editor {
             mover.style.paddingTop    = Position is not Place.Sheet ? 0 : Look.IsIOS ? above + 10 : size.y * .23f;
             frame.style.paddingTop    = Position is Place.Full ? above : 0;
             frame.style.paddingBottom = Position is Place.Center ? 0 : below;
+            if (!Look.IsIOS) {
+                var centered = Position is Place.Center;
+                frame.style.maxWidth = centered ? Mathf.Min(560, Mathf.Max(0, size.x - 48)) : Position is Place.Bottom ? 600 : StyleKeyword.None;
+                if (centered) {
+                    frame.style.width = Mathf.Min(560, Mathf.Max(0, size.x - 48));
+                    frame.style.maxHeight = Mathf.Max(0, size.y - above - below - 48);
+                    frame.style.flexShrink = 1;
+                }
+                frame.style.scale = Vector2.one;
+                return;
+            }
             var height = frame.layout.height;
             var scale  = Position is Place.Center or Place.Bottom && height > 0 ? Mathf.Min(1, (size.y - 16) / height) : 1;
             frame.style.scale           = Vector2.one * scale;
@@ -165,6 +180,39 @@ namespace RiseOn.Platform.Platforms.Editor {
         }
 
         #region Parts
+
+        protected Label Title(string text) {
+            var title = Text(text, 17, Look.Ink, true);
+            if (!Look.IsIOS) PlatformDialogStyle.Title(title, Look.Colors);
+            return title;
+        }
+
+        protected Label Body(string text) {
+            var body = Text(text, 15, Look.Muted);
+            if (!Look.IsIOS) PlatformDialogStyle.Body(body, Look.Colors);
+            return body;
+        }
+
+        protected Label Label(string text) {
+            var label = Text(text, 15, Look.Ink);
+            if (!Look.IsIOS) PlatformDialogStyle.Label(label, Look.Colors);
+            return label;
+        }
+
+        protected Button ActionButton(string text, PlatformDialogStyle.ButtonRole role, Action clicked) {
+            if (!Look.IsIOS) return PlatformDialogStyle.Button(text, clicked, Look.Colors, role);
+            var main = role is PlatformDialogStyle.ButtonRole.Main;
+            var ink = role is PlatformDialogStyle.ButtonRole.Destructive ? Look.Warning : main ? Look.OnAccent : Look.Ink;
+            return Button(text, 17, ink, main ? Look.Accent : Look.Button, 48, 24, clicked);
+        }
+
+        protected Button IconAction(StandInIcon icon, Action clicked, float width = 48) {
+            var button = IconButton(icon, clicked, Look.IsIOS ? width : Mathf.Max(48, width));
+            if (!Look.IsIOS) button.style.minHeight = 48;
+            return button;
+        }
+
+        protected static ScrollView ScrollContent(params VisualElement[] children) => PlatformDialogStyle.Scroll(children);
 
         protected static Label Text(string text, float size, Color color, bool bold = false) {
             var label = new Label(text);

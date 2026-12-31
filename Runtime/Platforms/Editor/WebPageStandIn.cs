@@ -39,9 +39,9 @@ namespace RiseOn.Platform.Platforms.Editor {
         }
 
         protected override VisualElement Draw() {
-            host = Text(new Uri(view?.Url ?? url).Host, 15, Look.Ink);
+            host = Look.IsIOS ? Text(new Uri(view?.Url ?? url).Host, 15, Look.Ink) : Label(new Uri(view?.Url ?? url).Host);
             host.style.marginLeft = 6;
-            var close = IconButton(new StandInIcon(StandInIcon.Mark.Close, 18, Look.Ink), Close);
+            var close = IconAction(new StandInIcon(StandInIcon.Mark.Close, 18, Look.Ink), Close, 44);
             view?.SetDark(Look.IsDark);
             var body = view is { Failed: false } ? view : Address();
             var page = Look.IsIOS ? Safari() : CustomTab();
@@ -84,9 +84,9 @@ namespace RiseOn.Platform.Platforms.Editor {
             }
 
             VisualElement Address() {
-                var address = Text(url, 15, Look.Muted);
+                var address = Look.IsIOS ? Text(url, 15, Look.Muted) : Body(url);
                 address.style.unityTextAlign = TextAnchor.MiddleCenter;
-                var open = Button("Open in browser", 15, Look.Accent, Color.clear, 44, 22, () => Application.OpenURL(url), Look.Rule);
+                var open = Look.IsIOS ? Button("Open in browser", 15, Look.Accent, Color.clear, 44, 22, () => Application.OpenURL(url), Look.Rule) : ActionButton("Open in browser", PlatformDialogStyle.ButtonRole.Main, () => Application.OpenURL(url));
                 open.style.marginTop = 16;
                 Pad(open, 20, 0);
                 var body = Column(address, open);
@@ -94,7 +94,11 @@ namespace RiseOn.Platform.Platforms.Editor {
                 body.style.flexGrow       = 1;
                 body.style.alignItems     = Align.Center;
                 body.style.justifyContent = Justify.Center;
-                return body;
+                if (Look.IsIOS) return body;
+                var scroll = ScrollContent();
+                scroll.style.flexGrow = scroll.style.flexShrink = 1;
+                scroll.Add(body);
+                return scroll;
             }
         }
     }

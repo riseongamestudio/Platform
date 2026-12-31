@@ -1,22 +1,14 @@
 package com.riseon.platform;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
-import android.content.res.ColorStateList;
 import android.content.res.Configuration;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
-import android.widget.Button;
-import android.widget.LinearLayout;
-import android.widget.ScrollView;
-import android.widget.TextView;
 import java.io.File;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -33,13 +25,11 @@ public final class PlatformBridge {
         void onDone(int value, String error);
     }
 
-    private static final int CANCEL = 1;
-    private static final int DESTRUCTIVE = 2;
     // Any number that other SDKs are unlikely to use; the answer is ignored.
     private static final int SHEET_REQUEST = 0x524F;
 
     // Touched on the UI thread only.
-    private static final Map<Integer, AlertDialog> alerts = new HashMap<>();
+    private static final Map<Integer, MaterialAlert> alerts = new HashMap<>();
 
     private PlatformBridge() { }
 
@@ -47,91 +37,45 @@ public final class PlatformBridge {
         return (context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
     }
 
-    /** @param order The actions from the end of the row to its start, or null to put them one under another. */
-    public static void showAlert(Activity activity, int id, String title, String message, String[] labels, int[] styles, boolean[] enabled, int[] order, Listener listener) {
+    public static String[] systemFont(boolean medium) {
+        if (android.os.Build.VERSION.SDK_INT < 31) return new String[0];
+        android.graphics.Paint paint = new android.graphics.Paint();
+        paint.setTypeface(android.graphics.Typeface.create(medium ? "sans-serif-medium" : "sans-serif", android.graphics.Typeface.NORMAL));
+        android.graphics.fonts.Font font = android.graphics.text.TextRunShaper.shapeTextRun("A", 0, 1, 0, 1, 0, 0, false, paint).getFont(0);
+        File file = font.getFile();
+        if (file == null) throw new IllegalStateException("The system sans-serif has no readable font file.");
+        return new String[] { file.getAbsolutePath(), Integer.toString(font.getTtcIndex()) };
+    }
+
+    public static float[] textMetrics(Context context, float size, float line) {
+        android.util.DisplayMetrics metrics = context.getResources().getDisplayMetrics();
+        return new float[] { metrics.density,
+            android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, size, metrics) / metrics.density,
+            android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, line, metrics) / metrics.density };
+    }
+
+    public static int[] colors(Context context, int[] light, int[] dark) {
+        return MaterialColors.read(context, light, dark);
+    }
+
+    /** @param order The actions from the end of the row to its start, or null for a column. */
+    public static void showAlert(Activity activity, int id, String title, String message, String[] labels, int[] styles, boolean[] enabled, int[] order, int[] light, int[] dark, Listener listener) {
         activity.runOnUiThread(() -> {
             if (activity.isFinishing() || activity.isDestroyed()) {
                 listener.onDone(-1, null);
                 return;
             }
-            AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.RiseOnAlert).setTitle(title).setCancelable(false);
-            if (order == null) showList(activity, builder, id, message, labels, styles, enabled, listener);
-            else showRow(builder, id, message, labels, styles, enabled, order, listener);
+            MaterialAlert dialog = new MaterialAlert(activity, title, message, labels, styles, enabled, order, light, dark, listener, () -> alerts.remove(id));
+            alerts.put(id, dialog);
+            dialog.show();
         });
     }
 
     public static void dismissAlert(Activity activity, int id) {
         activity.runOnUiThread(() -> {
-            AlertDialog dialog = alerts.remove(id);
+            MaterialAlert dialog = alerts.remove(id);
             if (dialog != null) dialog.dismiss();
         });
-    }
-
-    private static void showRow(AlertDialog.Builder builder, int id, String message, String[] labels, int[] styles, boolean[] enabled, int[] order, Listener listener) {
-        int[] roles = {DialogInterface.BUTTON_POSITIVE, DialogInterface.BUTTON_NEGATIVE, DialogInterface.BUTTON_NEUTRAL};
-        builder.setPositiveButton(labels[order[0]], choose(id, order[0], listener));
-        if (order.length > 1) builder.setNegativeButton(labels[order[1]], choose(id, order[1], listener));
-        if (order.length > 2) builder.setNeutralButton(labels[order[2]], choose(id, order[2], listener));
-        AlertDialog dialog = builder.setMessage(message).show();
-        alerts.put(id, dialog);
-        for (int i = 0; i < order.length; i++) {
-            Button button = dialog.getButton(roles[i]);
-            button.setEnabled(enabled[order[i]]);
-            if (styles[order[i]] == DESTRUCTIVE) warn(button);
-        }
-    }
-
-    // The system places at most three buttons side by side, so a longer choice goes one under another. The cancel action keeps its usual place.
-    private static void showList(Activity activity, AlertDialog.Builder builder, int id, String message, String[] labels, int[] styles, boolean[] enabled, Listener listener) {
-        LinearLayout body = new LinearLayout(builder.getContext());
-        body.setOrientation(LinearLayout.VERTICAL);
-        int side = Math.round(24 * activity.getResources().getDisplayMetrics().density);
-        body.setPadding(side, side / 3, side, 0);
-        TextView text = new TextView(builder.getContext());
-        text.setText(message);
-        text.setTextAppearance(android.R.style.TextAppearance_Material_Subhead);
-        body.addView(text);
-        ScrollView scroll = new ScrollView(builder.getContext());
-        scroll.addView(body);
-
-        int cancel = -1;
-        for (int i = 0; i < labels.length; i++) {
-            if (styles[i] == CANCEL) {
-                cancel = i;
-                builder.setNegativeButton(labels[i], choose(id, i, listener));
-                continue;
-            }
-            int index = i;
-            Button button = new Button(builder.getContext(), null, android.R.attr.buttonBarButtonStyle);
-            button.setText(labels[i]);
-            button.setEnabled(enabled[i]);
-            if (styles[i] == DESTRUCTIVE) warn(button);
-            button.setOnClickListener(view -> {
-                // A second tap can arrive before the dialog is gone.
-                AlertDialog dialog = alerts.remove(id);
-                if (dialog == null) return;
-                dialog.dismiss();
-                listener.onDone(index, null);
-            });
-            body.addView(button);
-        }
-        AlertDialog dialog = builder.setView(scroll).show();
-        alerts.put(id, dialog);
-        if (cancel >= 0) dialog.getButton(DialogInterface.BUTTON_NEGATIVE).setEnabled(enabled[cancel]);
-    }
-
-    // Material's error color, faded while the button is off.
-    private static void warn(Button button) {
-        int color = isDark(button.getContext()) ? Color.rgb(242, 184, 181) : Color.rgb(179, 38, 30);
-        int[][] states = {{-android.R.attr.state_enabled}, {}};
-        button.setTextColor(new ColorStateList(states, new int[] {color & 0x00FFFFFF | 0x61000000, color}));
-    }
-
-    private static DialogInterface.OnClickListener choose(int id, int index, Listener listener) {
-        return (dialog, which) -> {
-            alerts.remove(id);
-            listener.onDone(index, null);
-        };
     }
 
     /** Shows the page in the browser's own screen over the game, or in the browser when it has none. */
