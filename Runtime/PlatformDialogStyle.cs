@@ -204,11 +204,11 @@ namespace RiseOn.Platform {
                 if (main != null) row.Add(main);
                 row.Add(choices);
                 if (cancel != null && cancel != main) row.Add(cancel);
-                choices.style.marginTop = main != null ? 8 : 0;
+                choices.style.marginTop = 0;
                 foreach (var button in ordered) {
                     button.style.width = Length.Percent(100);
                     button.style.alignSelf = Align.Stretch;
-                    button.style.marginTop = button == cancel || Array.IndexOf(middle, button) > 0 ? 8 : 0;
+                    button.style.marginTop = 0;
                     button.style.flexGrow = 0;
                     button.style.flexBasis = StyleKeyword.Auto;
                 }
@@ -220,7 +220,7 @@ namespace RiseOn.Platform {
                 void FitChoices() {
                     var viewport = row.panel?.visualTree.layout.height ?? 800;
                     var fixedCount = (main != null ? 1 : 0) + (cancel != null && cancel != main ? 1 : 0);
-                    choices.style.height = Mathf.Min(middle.Length * 56 - 8, Mathf.Max(48, viewport - 188 - fixedCount * 56));
+                    choices.style.height = Mathf.Min(middle.Length * 48, Mathf.Max(48, viewport - 188 - fixedCount * 48));
                 }
             }
             row.RegisterCallback<AttachToPanelEvent>(_ => Layout());
@@ -251,7 +251,7 @@ namespace RiseOn.Platform {
                     if (row.IndexOf(button) != i) row.Insert(i, button);
                     button.style.width = stack ? StyleKeyword.Auto : widths[button];
                     button.style.alignSelf = stack ? Align.Stretch : Align.Auto;
-                    button.style.marginTop = stack && i > 0 ? 8 : 0;
+                    button.style.marginTop = 0; // Stacked 48-point targets already leave 8 points between the 40-point pills.
                     button.style.marginLeft = !stack && !rtl && i > 0 ? 8 : 0;
                     button.style.marginRight = !stack && rtl && i > 0 ? 8 : 0;
                     button.style.flexGrow = 0;

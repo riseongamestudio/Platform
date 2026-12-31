@@ -61,7 +61,14 @@ final class MaterialAlert extends Dialog {
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         setCancelable(false);
         setCanceledOnTouchOutside(false);
-        setOnDismissListener(dialog -> removed.run());
+        View game = activity.getWindow().getDecorView();
+        // The game's window tells about turning and resizing; the card itself about the theme, wallpaper colours and font size.
+        View.OnLayoutChangeListener resized = (view, l, t, r, b, ol, ot, or, ob) -> { if (r - l != or - ol || b - t != ob - ot) view.post(this::refresh); };
+        game.addOnLayoutChangeListener(resized);
+        setOnDismissListener(dialog -> {
+            game.removeOnLayoutChangeListener(resized);
+            removed.run();
+        });
     }
 
     @Override public void show() {
@@ -98,13 +105,17 @@ final class MaterialAlert extends Dialog {
             build(width, height);
             scroll.post(() -> scroll.scrollTo(0, y));
         }
-        card.postDelayed(this::refresh, 250);
     }
 
     private void build(int width, int height) {
         card = new LinearLayout(getContext()) {
             @Override protected void onMeasure(int w, int h) {
                 super.onMeasure(w, MeasureSpec.makeMeasureSpec(height, MeasureSpec.AT_MOST));
+            }
+
+            @Override protected void onConfigurationChanged(android.content.res.Configuration value) {
+                super.onConfigurationChanged(value);
+                post(MaterialAlert.this::refresh);
             }
         };
         card.setOrientation(LinearLayout.VERTICAL);
@@ -157,7 +168,7 @@ final class MaterialAlert extends Dialog {
         for (int i = 0; i < styles.length; i++) if (styles[i] == 1) cancel = i;
         LinearLayout choices = null;
         if (stacked && labels.length > 3) {
-            final int maxChoices = Math.max(dp(48), height - dp(48 + 24 + 68 + (cancel >= 0 ? 112 : 56)));
+            final int maxChoices = Math.max(dp(48), height - dp(48 + 24 + 68 + (cancel >= 0 ? 96 : 48)));
             ScrollView choiceScroll = new ScrollView(getContext()) {
                 @Override protected void onMeasure(int w, int h) {
                     super.onMeasure(w, MeasureSpec.makeMeasureSpec(maxChoices, MeasureSpec.AT_MOST));
@@ -168,7 +179,6 @@ final class MaterialAlert extends Dialog {
             choiceScroll.addView(choices, new ScrollView.LayoutParams(-1, -2));
             actions.addView(button(main, true), new LinearLayout.LayoutParams(-1, dp(48)));
             LinearLayout.LayoutParams choiceParams = new LinearLayout.LayoutParams(-1, -2);
-            choiceParams.topMargin = dp(8);
             actions.addView(choiceScroll, choiceParams);
         }
         for (int i = 0; i < indices.size(); i++) {
@@ -176,14 +186,9 @@ final class MaterialAlert extends Dialog {
             if (choices != null && index == main) continue;
             Button button = button(index, index == main);
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(stacked ? -1 : -2, dp(48));
-            if (i > 0) {
-                if (stacked) params.topMargin = dp(8);
-                else params.setMarginStart(dp(8));
-            }
-            if (choices != null && index != cancel) {
-                params.topMargin = choices.getChildCount() > 0 ? dp(8) : 0;
-                choices.addView(button, params);
-            } else actions.addView(button, params);
+            // Stacked 48 dp targets already leave 8 dp between the 40 dp pills.
+            if (i > 0 && !stacked) params.setMarginStart(dp(8));
+            (choices != null && index != cancel ? choices : actions).addView(button, params);
         }
         setContentView(card);
         getWindow().setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -245,13 +250,14 @@ final class MaterialAlert extends Dialog {
         button.setMinimumHeight(0);
         button.setMinWidth(dp(48));
         button.setMinimumWidth(dp(48));
-        button.setPadding(dp(24), 0, dp(24), 0);
         button.setGravity(Gravity.CENTER);
         button.setEnabled(enabled[index]);
         button.setTextColor(ink);
         InsetDrawable inset = new InsetDrawable(pill, 0, dp(4), 0, dp(4));
         RippleDrawable ripple = new RippleDrawable(ColorStateList.valueOf((ink & 0xFFFFFF) | 0x1F000000), inset, new InsetDrawable(mask, 0, dp(4), 0, dp(4)));
         button.setBackground(ripple);
+        // After the background: an inset drawable replaces the view's padding with its own.
+        button.setPadding(dp(24), 0, dp(24), 0);
         button.setStateListAnimator(null);
         if (!enabled[index]) button.setAlpha(0.38f);
         button.setOnClickListener(view -> {
