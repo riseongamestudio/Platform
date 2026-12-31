@@ -6,6 +6,7 @@
 - Editor: blend stand-ins in gamma space through a shared surface so text retains its weight in a Linear project. Scroll views hide their idle bars while keeping drag and wheel input. Web frames keep their aspect ratio during viewport changes.
 - Editor: bundle Latin and Vietnamese Google Sans Stand-in subsets under SIL OFL 1.1, with the original runtime font as fallback. The two fonts total 179,364 bytes and have no player references.
 - Editor: add nonblocking top banners, shared Game Center headings and avatars, and constrained store sheets for pack-owned system screens.
+- Editor: Google Play's screens use its current blue and dark page, as the store shows on a phone now. Play Games' own pages stay green.
 
 ## [1.7.0] - 2026-12-31
 

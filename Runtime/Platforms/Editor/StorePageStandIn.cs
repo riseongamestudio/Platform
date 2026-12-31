@@ -13,7 +13,7 @@ namespace RiseOn.Platform.Platforms.Editor {
 
         protected override Place Position => atHome ? Place.Full : Look.IsIOS ? Place.Sheet : Place.Bottom;
         protected override float SheetWidth => Look.IsIOS ? 0 : 650;
-        protected override Color Background => Look.IsIOS ? Look.Page : Look.IsDark ? new Color(.07f, .07f, .07f) : Color.white;
+        protected override Color Background => Look.Page;
         // The game does not show behind Google Play's sheet.
         protected override float Dim => Look.IsIOS ? base.Dim : 1;
 
@@ -61,9 +61,8 @@ namespace RiseOn.Platform.Platforms.Editor {
             }
 
             VisualElement Bar() {
-                var bar = Row(new StandInIcon(StandInIcon.Mark.GooglePlay, 24), Text("Google Play", 18, Look.Muted), IconButton(new StandInIcon(StandInIcon.Mark.Close, 18, Look.Ink), Back));
-                bar[1].style.marginLeft = 8;
-                bar[1].style.flexGrow   = 1;
+                var bar = Row(Text("Google Play", 20, Look.Muted), IconButton(new StandInIcon(StandInIcon.Mark.Close, 18, Look.Ink), Back));
+                bar[0].style.flexGrow = 1;
                 return bar;
             }
 
