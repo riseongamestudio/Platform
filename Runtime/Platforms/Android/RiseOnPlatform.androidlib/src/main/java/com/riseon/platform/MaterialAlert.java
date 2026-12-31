@@ -115,7 +115,11 @@ final class MaterialAlert extends Dialog {
         card.setLayoutDirection(activity.getResources().getConfiguration().getLayoutDirection());
         LinearLayout text = new LinearLayout(getContext());
         text.setOrientation(LinearLayout.VERTICAL);
-        if (!title.isEmpty()) text.addView(text(title, 24, 32, palette[1]));
+        if (!title.isEmpty()) {
+            TextView heading = text(title, 24, 32, palette[1]);
+            if (android.os.Build.VERSION.SDK_INT >= 28) heading.setAccessibilityHeading(true);
+            text.addView(heading);
+        }
         if (!message.isEmpty()) {
             TextView body = text(message, 14, 20, palette[2]);
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
@@ -199,6 +203,7 @@ final class MaterialAlert extends Dialog {
         text.setTextSize(size);
         text.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
         text.setIncludeFontPadding(false);
+        text.setMinHeight(Math.round(sp(line)));
         text.setLineSpacing(Math.max(0, sp(line) - text.getPaint().getFontMetricsInt(null)), 1);
         text.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         text.setGravity(Gravity.START);
