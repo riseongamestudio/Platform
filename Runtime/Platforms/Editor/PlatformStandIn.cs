@@ -26,6 +26,7 @@ namespace RiseOn.Platform.Platforms.Editor {
         private const int SortingOrder = 32000;
         private const float MotionTime = .22f;
         private const int LookPoll = 250;
+        private const int CardMargin = 24;
         // Points across the short side of a phone. Sizes in a stand-in are the system's own points.
         private const int ScreenPoints = 402;
 
@@ -46,6 +47,8 @@ namespace RiseOn.Platform.Platforms.Editor {
         /// <summary>Points, for <see cref="Place.Center"/>.</summary>
         protected virtual float Width => 320;
         protected virtual Color Background => Position is Place.Center ? Look.Card : Look.Page;
+        // A dialog of ours scrolls its text to stay on the screen. The system's own shrink instead.
+        private protected virtual bool ScrollsToFit => false;
 
         /// <summary>The content in the current <see cref="Look"/>. Keep what the player chose in fields, as this runs again on every change.</summary>
         protected abstract VisualElement Draw();
@@ -87,7 +90,7 @@ namespace RiseOn.Platform.Platforms.Editor {
         protected void Redraw() {
             frame.Clear();
             frame.Add(Render(PlatformLook.Current));
-            scrim.style.backgroundColor = Look.IsIOS ? PlatformLook.Clear(0, Dim, .5f) : new Color(Look.Colors.Scrim.r, Look.Colors.Scrim.g, Look.Colors.Scrim.b, Dim);
+            scrim.style.backgroundColor = PlatformLook.Clear(0, Dim, .5f);
             frame.style.backgroundColor = Background;
             frame.style.color           = Look.Ink;
             frame.style.overflow        = Overflow.Hidden;
@@ -146,15 +149,11 @@ namespace RiseOn.Platform.Platforms.Editor {
             mover.style.paddingTop    = Position is not Place.Sheet ? 0 : Look.IsIOS ? above + 10 : size.y * .23f;
             frame.style.paddingTop    = Position is Place.Full ? above : 0;
             frame.style.paddingBottom = Position is Place.Center ? 0 : below;
-            if (!Look.IsIOS) {
-                var centered = Position is Place.Center;
-                frame.style.maxWidth = centered ? Mathf.Min(560, Mathf.Max(0, size.x - 48)) : Position is Place.Bottom ? 600 : StyleKeyword.None;
-                if (centered) {
-                    frame.style.width = Mathf.Min(560, Mathf.Max(0, size.x - 48));
-                    frame.style.maxHeight = Mathf.Max(0, size.y - above - below - 48);
-                    frame.style.flexShrink = 1;
-                }
-                frame.style.scale = Vector2.one;
+            frame.style.maxHeight     = ScrollsToFit ? Mathf.Max(0, size.y - above - below - 2 * CardMargin) : StyleKeyword.None;
+            if (ScrollsToFit) {
+                frame.style.width      = Mathf.Min(Width, Mathf.Max(0, size.x - 2 * CardMargin));
+                frame.style.flexShrink = 1;
+                frame.style.scale      = Vector2.one;
                 return;
             }
             var height = frame.layout.height;
@@ -180,39 +179,6 @@ namespace RiseOn.Platform.Platforms.Editor {
         }
 
         #region Parts
-
-        protected Label Title(string text) {
-            var title = Text(text, 17, Look.Ink, true);
-            if (!Look.IsIOS) PlatformDialogStyle.Title(title, Look.Colors);
-            return title;
-        }
-
-        protected Label Body(string text) {
-            var body = Text(text, 15, Look.Muted);
-            if (!Look.IsIOS) PlatformDialogStyle.Body(body, Look.Colors);
-            return body;
-        }
-
-        protected Label Label(string text) {
-            var label = Text(text, 15, Look.Ink);
-            if (!Look.IsIOS) PlatformDialogStyle.Label(label, Look.Colors);
-            return label;
-        }
-
-        protected Button ActionButton(string text, PlatformDialogStyle.ButtonRole role, Action clicked) {
-            if (!Look.IsIOS) return PlatformDialogStyle.Button(text, clicked, Look.Colors, role);
-            var main = role is PlatformDialogStyle.ButtonRole.Main;
-            var ink = role is PlatformDialogStyle.ButtonRole.Destructive ? Look.Warning : main ? Look.OnAccent : Look.Ink;
-            return Button(text, 17, ink, main ? Look.Accent : Look.Button, 48, 24, clicked);
-        }
-
-        protected Button IconAction(StandInIcon icon, Action clicked, float width = 44) {
-            var button = IconButton(icon, clicked, Look.IsIOS ? width : Mathf.Max(48, width));
-            if (!Look.IsIOS) button.style.minHeight = 48;
-            return button;
-        }
-
-        protected static ScrollView ScrollContent(params VisualElement[] children) => PlatformDialogStyle.Scroll(children);
 
         protected static Label Text(string text, float size, Color color, bool bold = false) {
             var label = new Label(text);

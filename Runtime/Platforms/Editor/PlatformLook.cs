@@ -14,22 +14,20 @@ namespace RiseOn.Platform.Platforms.Editor {
             IsDark = isDark;
         }
 
-        public PlatformColors Colors => PlatformColors.Default(IsIOS, IsDark);
-
         /// <summary>Behind a page that hides the game.</summary>
-        public Color Page => IsIOS ? Pick(0xFFFFFF, 0x1C1C1E) : Colors.SurfaceContainerHigh;
+        public Color Page => IsIOS ? Pick(0xFFFFFF, 0x1C1C1E) : Pick(0xFFFFFF, 0x1F1F1F);
         /// <summary>A card that iOS draws as glass; measured on iOS 26 over a bright picture. Android has no glass.</summary>
         public Color Card => !IsIOS ? Page : IsDark ? Clear(.1f, .7f, .5f) : Clear(1, .62f, .5f);
-        public Color Ink => Colors.OnSurface;
-        public Color Muted => !IsIOS ? Colors.OnSurfaceVariant : Veil(.6f, .55f);
-        public Color Rule => !IsIOS ? Colors.OutlineVariant : Veil(.12f, .1f);
+        public Color Ink => IsIOS ? Pick(0x000000, 0xFFFFFF) : Pick(0x202124, 0xE8EAED);
+        public Color Muted => !IsIOS ? Pick(0x5F6368, 0x9AA0A6) : Veil(.6f, .55f);
+        public Color Rule => !IsIOS ? Pick(0xDADCE0, 0x5F6368) : Veil(.12f, .1f);
         /// <summary>Links and main buttons.</summary>
-        public Color Accent => Colors.Primary;
+        public Color Accent => IsIOS ? Pick(0x0079E1, 0x29B4FF) : Pick(0x01875F, 0x00A173);
         /// <summary>A choice that deletes or loses something.</summary>
-        public Color Warning => Colors.Error;
-        public Color OnAccent => Colors.OnPrimary;
+        public Color Warning => IsIOS ? Pick(0xFF383C, 0xFF4245) : Pick(0xB3261E, 0xF2B8B5);
+        public Color OnAccent => IsIOS ? Color.white : Pick(0xFFFFFF, 0x202124);
         /// <summary>A button of no special weight.</summary>
-        public Color Button => IsIOS ? Veil(.08f, .06f) : Colors.SecondaryContainer;
+        public Color Button => Veil(.08f, .06f);
 
         /// <summary>A see-through gray that looks as on a device, which mixes colors in gamma space, also in a project in linear space.</summary>
         /// <param name="shade">0 for black, 1 for white.</param>

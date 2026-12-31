@@ -8,10 +8,9 @@ using FontAsset = UnityEngine.TextCore.Text.FontAsset;
 using UnityEngine.UIElements;
 
 namespace RiseOn.Platform {
-    /// <summary>Material dialog geometry and interaction shared by Android pack UI and Editor stand-ins.</summary>
+    /// <summary>The Material dialog of RiseOn on Android, for the dialogs a pack draws itself. Screens of the system or of a store keep their own look.</summary>
     public static class PlatformDialogStyle {
-        public enum ButtonRole { Main, Other, Destructive, Text }
-        public enum TextRole { Title, Body, Label }
+        public enum ButtonRole { Main, Other, Destructive }
 
         private static readonly Dictionary<string, FontAsset> fonts = new();
 
@@ -33,17 +32,6 @@ namespace RiseOn.Platform {
 
         public static void Title(TextElement text, PlatformColors colors) { Type(text, 24, 32, colors.OnSurface); }
         public static void Body(TextElement text, PlatformColors colors) { Type(text, 14, 20, colors.OnSurfaceVariant); }
-
-        public static void Label(TextElement text, PlatformColors colors) { Type(text, 14, 20, colors.OnSurface, true); }
-
-        public static void Text(TextElement text, TextRole role, PlatformColors colors) {
-            switch (role) {
-                case TextRole.Title: Title(text, colors); break;
-                case TextRole.Body: Body(text, colors); break;
-                case TextRole.Label: Label(text, colors); break;
-                default: throw new ArgumentOutOfRangeException(nameof(role));
-            }
-        }
 
         public static ScrollView Scroll(params VisualElement[] children) {
             var scroll = new ScrollView(ScrollViewMode.Vertical) {
@@ -103,8 +91,8 @@ namespace RiseOn.Platform {
 
         /// <summary>Styles an existing button without replacing its click handler.</summary>
         public static void StyleButton(Button button, PlatformColors colors, ButtonRole role = ButtonRole.Other) {
-            var fill = role is ButtonRole.Destructive ? colors.Error : role is ButtonRole.Main ? colors.Primary : role is ButtonRole.Text ? Color.clear : colors.SecondaryContainer;
-            var ink = role is ButtonRole.Destructive ? colors.OnError : role is ButtonRole.Main ? colors.OnPrimary : role is ButtonRole.Text ? colors.Primary : colors.OnSecondaryContainer;
+            var fill = role is ButtonRole.Destructive ? colors.Error : role is ButtonRole.Main ? colors.Primary : colors.SecondaryContainer;
+            var ink = role is ButtonRole.Destructive ? colors.OnError : role is ButtonRole.Main ? colors.OnPrimary : colors.OnSecondaryContainer;
             var pill = button.Q<Pill>();
             var configure = !button.ClassListContains("riseon-material-button");
             if (pill == null) {
@@ -143,16 +131,16 @@ namespace RiseOn.Platform {
             button.style.color = Color.clear;
             button.tooltip = pill.Label.text;
             if (configure) {
-            button.style.height = button.style.minHeight = 48;
-            button.style.minWidth = 48;
-            button.style.flexShrink = 0;
-            button.style.backgroundColor = Color.clear;
-            button.style.borderLeftWidth = button.style.borderRightWidth = button.style.borderTopWidth = button.style.borderBottomWidth = 0;
-            button.style.marginLeft = button.style.marginRight = button.style.marginTop = button.style.marginBottom = 0;
-            button.style.paddingLeft = button.style.paddingRight = 24;
-            button.style.paddingTop = button.style.paddingBottom = 4;
-            button.style.fontSize = 14;
-            button.style.justifyContent = Justify.Center;
+                button.style.height = button.style.minHeight = 48;
+                button.style.minWidth = 48;
+                button.style.flexShrink = 0;
+                button.style.backgroundColor = Color.clear;
+                button.style.borderLeftWidth = button.style.borderRightWidth = button.style.borderTopWidth = button.style.borderBottomWidth = 0;
+                button.style.marginLeft = button.style.marginRight = button.style.marginTop = button.style.marginBottom = 0;
+                button.style.paddingLeft = button.style.paddingRight = 24;
+                button.style.paddingTop = button.style.paddingBottom = 4;
+                button.style.fontSize = 14;
+                button.style.justifyContent = Justify.Center;
             }
             Type(pill.Label, 14, 20, ink, true);
             button.style.unityFontDefinition = pill.Label.style.unityFontDefinition;

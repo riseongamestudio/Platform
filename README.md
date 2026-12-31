@@ -54,9 +54,9 @@ The package has no settings and needs no setup.
 
 Android alerts use a Material window with a pack-owned centered layout: 28 dp corners, 24 dp padding, a scrolling message and fixed pill actions. The window uses the system sans-serif font. Back and outside taps do not dismiss an alert; cancellation still closes it.
 
-`PlatformSdk.Colors` returns the semantic roles shared by pack UI. `ColorsChanged` reports changes on Unity’s main thread. API 34 and newer read public semantic system resources; API 31–33 map the system tonal palettes as Compose does. Older Android versions and Android Editor stand-ins use [AOSP’s blue defaults](https://android.googlesource.com/platform/frameworks/base/+/a38d32bb09756370c5c28d210a051415e85e0be2/core/res/res/values/colors.xml). iOS keeps its pack colors.
+`PlatformSdk.Colors` returns the semantic roles shared by pack UI. API 34 and newer read public semantic system resources; API 31–33 map the system tonal palettes as Compose does. Older Android versions and Android Editor stand-ins use [AOSP’s blue defaults](https://android.googlesource.com/platform/frameworks/base/+/a38d32bb09756370c5c28d210a051415e85e0be2/core/res/res/values/colors.xml). iOS keeps its pack colors.
 
-`PlatformStandIn` provides semantic `Title`, `Body`, `Label`, `ActionButton`, `IconAction` and `ScrollContent` parts. Each Android stand-in chooses a text or action role when constructing it. The base does not infer roles from font sizes or restyle descendants. Long choice lists keep their main and cancel actions fixed while middle choices scroll when height is limited.
+This look is only for dialogs that RiseOn packs draw. A stand-in of a system or store screen, such as a permission or Google Play, is drawn from pictures of the real one and does not use `PlatformDialogStyle`. In a dialog with a long list of choices, the main and cancel actions stay in place while the others scroll.
 
 The [Android compatibility rules](https://source.android.com/docs/compatibility/15/android-15-cdd#3_8_6_themes) prohibit OEM changes to Material theme attributes. The owned content avoids DeviceDefault widget and alert-layout variations. Device fonts and wallpaper colors still follow the player’s settings.
 
@@ -156,7 +156,7 @@ public sealed class SettingsScreen : MonoBehaviour {
 | `PlatformSdk.LeaveAsync` | For a screen that other code opens, such as the system's settings: marks it, opens it, and completes when the player is back. |
 | `PlatformSdk.ObservePlayer` | Tells when the player really leaves for the home screen or another app, and returns. A screen over the game is not a leave. |
 | `PlatformSdk.IsIOS`, `IsDark` | What the device is, or what the Editor stands in for. |
-| `PlatformSdk.Colors`, `ColorsChanged` | Semantic roles for pack UI and live changes. |
+| `PlatformSdk.Colors` | Semantic roles for pack UI, read again on each redraw. |
 | `PlatformDialogStyle` | Shared Android card, type and pill styling for UI Toolkit. |
 | `PlatformStandIn` | Editor only: base class for a pack's own stand-in of a system or store screen. |
 | `PermissionStandIn.AskAsync` | Editor only: the system's question whether the game may do something, such as send notifications. |

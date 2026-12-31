@@ -2,9 +2,9 @@
 
 ## [1.7.0] - 2026-12-31
 
-### Changed
-
-- Android dialogs own their Material layout and wallpaper palette; shared semantic colors and a color-change event are available to packs. Editor stand-ins use the same colors and pills.
+- Android: the dialog looks the same on every phone, whoever made it: Material 3 with pill buttons, in the colors of the player's wallpaper from Android 12. The Editor shows the same dialog.
+- Android: a long message scrolls while the buttons stay in place.
+- Add `PlatformSdk.Colors` and `PlatformDialogStyle`, for packs that draw a dialog of their own in the same look.
 
 ## [1.6.0] - 2026-12-28
 

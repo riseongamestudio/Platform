@@ -12,10 +12,10 @@ namespace RiseOn.Platform.Platforms.Editor {
         private Label host;
         private VisualElement back;
 
-        internal WebPageStandIn(string url, WebPageView view) {
+        internal WebPageStandIn(string url) {
             this.url = url;
-            this.view = view;
-            if (view == null) return;
+            if (ComputerBrowser.Installed.Count == 0) return;
+            view = new WebPageView(url);
             view.Changed += () => {
                 host.text = new Uri(view.Url).Host;
                 if (back != null) back.style.opacity = view.CanGoBack ? 1 : .3f;
@@ -39,9 +39,9 @@ namespace RiseOn.Platform.Platforms.Editor {
         }
 
         protected override VisualElement Draw() {
-            host = Look.IsIOS ? Text(new Uri(view?.Url ?? url).Host, 15, Look.Ink) : Label(new Uri(view?.Url ?? url).Host);
+            host = Text(new Uri(view?.Url ?? url).Host, 15, Look.Ink);
             host.style.marginLeft = 6;
-            var close = IconAction(new StandInIcon(StandInIcon.Mark.Close, 18, Look.Ink), Close, 44);
+            var close = IconButton(new StandInIcon(StandInIcon.Mark.Close, 18, Look.Ink), Close);
             view?.SetDark(Look.IsDark);
             var body = view is { Failed: false } ? view : Address();
             var page = Look.IsIOS ? Safari() : CustomTab();
@@ -84,26 +84,15 @@ namespace RiseOn.Platform.Platforms.Editor {
             }
 
             VisualElement Address() {
-                var address = Look.IsIOS ? Text(url, 15, Look.Muted) : Body(url);
+                var address = Text(url, 15, Look.Muted);
                 address.style.unityTextAlign = TextAnchor.MiddleCenter;
-                var open = Look.IsIOS ? Button("Open in browser", 15, Look.Accent, Color.clear, 44, 22, () => Application.OpenURL(url), Look.Rule) : ActionButton("Open in browser", PlatformDialogStyle.ButtonRole.Main, () => Application.OpenURL(url));
+                var open = Button("Open in browser", 15, Look.Accent, Color.clear, 44, 22, () => Application.OpenURL(url), Look.Rule);
                 open.style.marginTop = 16;
                 Pad(open, 20, 0);
-                if (Look.IsIOS) {
-                    var apple = Column(address, open);
-                    Pad(apple, 24, 24);
-                    apple.style.flexGrow = 1;
-                    apple.style.alignItems = Align.Center;
-                    apple.style.justifyContent = Justify.Center;
-                    return apple;
-                }
-                var scroll = ScrollContent(address);
-                scroll.style.width = Length.Percent(100);
-                open.style.marginTop = 24;
-                var body = Column(scroll, open);
+                var body = Column(address, open);
                 Pad(body, 24, 24);
-                body.style.flexGrow = body.style.flexShrink = 1;
-                body.style.alignItems = Align.Center;
+                body.style.flexGrow       = 1;
+                body.style.alignItems     = Align.Center;
                 body.style.justifyContent = Justify.Center;
                 return body;
             }

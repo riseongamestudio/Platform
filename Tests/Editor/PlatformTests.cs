@@ -22,29 +22,6 @@ namespace RiseOn.Platform.Tests {
 
         [TearDown] public void TearDown() { PlatformSdk.Install(before); }
 
-        [Test] public async Task ColorObserversReceiveChangesAndCanUnsubscribe() {
-            var source = PlatformColors.Default(false, false);
-            var beforeReader = PlatformSdk.ReadColors;
-            var calls = 0;
-            var observed = default(PlatformColors);
-            void Changed(PlatformColors value) { calls++; observed = value; }
-            PlatformSdk.ReadColors = () => source;
-            PlatformSdk.ColorsChanged += Changed;
-            try {
-                source = PlatformColors.Default(false, true);
-                for (var i = 0; i < 100 && calls == 0; i++) await Task.Delay(10);
-                Assert.That(calls, Is.EqualTo(1));
-                Assert.That(observed.Equals(source), Is.True);
-                PlatformSdk.ColorsChanged -= Changed;
-                source = PlatformColors.Default(false, false);
-                await Task.Delay(300);
-                Assert.That(calls, Is.EqualTo(1));
-            } finally {
-                PlatformSdk.ColorsChanged -= Changed;
-                PlatformSdk.ReadColors = beforeReader;
-            }
-        }
-
         [Test] public void AndroidDefaultsUseAospSemanticRoles() {
             var light = PlatformColors.Default(false, false);
             var dark = PlatformColors.Default(false, true);

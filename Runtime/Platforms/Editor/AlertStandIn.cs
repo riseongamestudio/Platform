@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace RiseOn.Platform.Platforms.Editor {
-    /// <summary>UIKit's alert, or Android's dialog.</summary>
+    /// <summary>UIKit's alert, or the Material dialog that this pack draws on Android.</summary>
     internal sealed class AlertStandIn : PlatformStandIn {
         private readonly PlatformAlert alert;
         private readonly UniTaskCompletionSource<int> chosen = new();
@@ -18,8 +18,10 @@ namespace RiseOn.Platform.Platforms.Editor {
         protected override float Dim => DimOf(Look);
         protected override Color Background => CardOf(Look);
 
+        private protected override bool ScrollsToFit => !Look.IsIOS;
+
         internal static float DimOf(PlatformLook look) => !look.IsIOS ? .6f : look.IsDark ? .48f : .2f;
-        internal static Color CardOf(PlatformLook look) => !look.IsIOS ? look.Colors.SurfaceContainerHigh : look.IsDark ? new Color(.12f, .12f, .13f) : new Color(.97f, .97f, .98f);
+        internal static Color CardOf(PlatformLook look) => !look.IsIOS ? PlatformColors.Default(false, look.IsDark).SurfaceContainerHigh : look.IsDark ? new Color(.12f, .12f, .13f) : new Color(.97f, .97f, .98f);
 
         internal async UniTask<int> AskAsync(CancellationToken token) {
             using var cancel = token.Register(() => {
@@ -65,12 +67,14 @@ namespace RiseOn.Platform.Platforms.Editor {
         }
 
         private VisualElement DrawAndroid() {
-            var colors = Look.Colors;
-            var title = Title(alert.Title);
+            var colors = PlatformColors.Default(false, Look.IsDark);
+            var title = new Label(alert.Title);
+            PlatformDialogStyle.Title(title, colors);
             title.style.display = alert.Title.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
-            var body = Body(alert.Message);
+            var body = new Label(alert.Message);
+            PlatformDialogStyle.Body(body, colors);
             body.style.marginTop = alert.Title.Length > 0 && alert.Message.Length > 0 ? 16 : 0;
-            var scroll = ScrollContent(title, body);
+            var scroll = PlatformDialogStyle.Scroll(title, body);
             var actions = Row();
             var mainIndex = alert.AndroidOrder[0];
             Button main = null;
@@ -78,9 +82,9 @@ namespace RiseOn.Platform.Platforms.Editor {
             foreach (var index in Order(alert, false)) {
                 var action = alert.Actions[index];
                 var role = action.Style is PlatformAlertActionStyle.Destructive ? PlatformDialogStyle.ButtonRole.Destructive : index == mainIndex ? PlatformDialogStyle.ButtonRole.Main : PlatformDialogStyle.ButtonRole.Other;
-                var button = ActionButton(action.Label, role, () => {
+                var button = PlatformDialogStyle.Button(action.Label, () => {
                     if (chosen.TrySetResult(index)) Close();
-                });
+                }, colors, role);
                 button.SetEnabled(action.Enabled);
                 button.style.opacity = action.Enabled ? 1 : .38f;
                 if (index == mainIndex) main = button;
