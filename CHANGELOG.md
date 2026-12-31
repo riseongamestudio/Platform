@@ -2,6 +2,8 @@
 
 ## [1.8.0] - 2026-12-31
 
+- Editor: add the Friends form of `PermissionQuestion`, shared by Friend and Leaderboard, from device captures. The Play Games card stays white in both themes; iOS uses the Game Center friends alert.
+
 - Editor: stand-ins can show a banner at the top, clear of the safe area, without blocking game input.
 
 ## [1.7.0] - 2026-12-31

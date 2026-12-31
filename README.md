@@ -118,6 +118,8 @@ Apple [advises against](https://developer.apple.com/library/archive/qa/qa1561/_i
 
 The web page is drawn by a browser of the computer that runs hidden: the default one when it is based on Chromium, such as Chrome, Edge or Brave, otherwise another installed one that is. On a computer without one, such as a Mac that only has Safari, the stand-in shows the address and a button that opens it in the browser.
 
+`PermissionQuestion.Screen = PermissionQuestion.Form.Friends` selects the captured Game Center alert or Play Games gaming-community sheet. Set `PlayerName` from the simulated signed-in account; the Android card stays white in either theme. Other permission forms keep their own appearance.
+
 In batch mode a page counts as closed at once.
 
 ## Quick start

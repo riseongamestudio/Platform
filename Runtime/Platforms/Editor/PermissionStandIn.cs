@@ -22,6 +22,7 @@ namespace RiseOn.Platform.Platforms.Editor {
 
         /// <returns>Null when the player leaves the question unanswered with Android's Back. iOS always wants an answer.</returns>
         public static async UniTask<bool?> AskAsync(PermissionQuestion question, CancellationToken token = default) {
+            if (question.Screen is PermissionQuestion.Form.Friends) return await new FriendsPermissionStandIn(question).AskAsync(token);
             var screen = new PermissionStandIn(question);
             using var cancel = token.Register(() => {
                 if (screen.answer.TrySetCanceled(token)) screen.Close();
@@ -117,6 +118,9 @@ namespace RiseOn.Platform.Platforms.Editor {
 
     /// <summary>The words of a system question. Each system has its own; the Editor asks in English.</summary>
     public sealed class PermissionQuestion {
+        public enum Form { System, Friends }
+        public Form Screen { get; set; }
+        public string PlayerName { get; set; } = "";
         public string IOSTitle { get; set; } = "";
         public string IOSMessage { get; set; } = "";
         public string IOSDeny { get; set; } = "Don’t Allow";

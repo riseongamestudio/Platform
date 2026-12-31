@@ -48,6 +48,7 @@ namespace RiseOn.Platform.Platforms.Editor {
         /// <summary>Points, for <see cref="Place.Center"/>.</summary>
         protected virtual float Width => 320;
         protected virtual Color Background => Position is Place.Center ? Look.Card : Look.Page;
+        protected virtual float CornerRadius => Position is Place.Center ? Look.IsIOS ? 36 : 28 : Position is Place.Sheet ? Look.IsIOS ? 12 : 28 : 0;
         // A dialog of ours scrolls its text to stay on the screen. The system's own shrink instead.
         private protected virtual bool ScrollsToFit => false;
 
@@ -98,15 +99,19 @@ namespace RiseOn.Platform.Platforms.Editor {
             frame.style.overflow        = Overflow.Hidden;
 
             var center = Position is Place.Center;
-            var top    = center ? Look.IsIOS ? 36 : 28 : Position is Place.Sheet ? Look.IsIOS ? 12 : 28 : 0;
+            var top    = CornerRadius;
             Round(frame, top, center ? top : 0);
             Border(frame, center && Look.IsIOS ? 1 : 0, PlatformLook.Clear(1, Look.IsDark ? .12f : .5f, Look.IsDark ? .2f : .8f));
             mover.style.justifyContent = center ? Justify.Center : Position is Place.Top ? Justify.FlexStart : Justify.FlexEnd;
             mover.style.alignItems     = Align.Center;
             frame.style.width          = center || Position is Place.Top ? Width : Length.Percent(100);
-            frame.style.maxWidth       = Position is Place.Top ? Length.Percent(96) : Position is Place.Bottom ? 600 : StyleKeyword.None;
+            frame.style.maxWidth       = center || Position is Place.Top ? Length.Percent(96) : Position is Place.Bottom ? 600 : StyleKeyword.None;
             frame.style.flexGrow       = Position is Place.Sheet or Place.Full ? 1 : 0;
             frame.style.flexShrink     = Position is Place.Sheet or Place.Full ? 1 : 0;
+            if (Position is Place.Top) {
+                frame.style.transitionProperty = new StyleList<StylePropertyName>(new List<StylePropertyName> { new("width") });
+                frame.style.transitionDuration = new StyleList<TimeValue>(new List<TimeValue> { new TimeValue(MotionTime) });
+            }
             Fit();
         }
 
@@ -178,6 +183,7 @@ namespace RiseOn.Platform.Platforms.Editor {
             panel.themeStyleSheet     = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>("Packages/com.riseon.platform/Runtime/Platforms/Editor/PlatformStandIn.tss");
             document = host.AddComponent<UIDocument>();
             document.panelSettings = panel;
+            document.rootVisualElement.pickingMode = PickingMode.Ignore;
             return document.rootVisualElement;
         }
 
