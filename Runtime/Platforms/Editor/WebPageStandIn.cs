@@ -12,10 +12,10 @@ namespace RiseOn.Platform.Platforms.Editor {
         private Label host;
         private VisualElement back;
 
-        internal WebPageStandIn(string url) {
+        internal WebPageStandIn(string url, WebPageView view) {
             this.url = url;
-            if (ComputerBrowser.Installed.Count == 0) return;
-            view = new WebPageView(url);
+            this.view = view;
+            if (view == null) return;
             view.Changed += () => {
                 host.text = new Uri(view.Url).Host;
                 if (back != null) back.style.opacity = view.CanGoBack ? 1 : .3f;
@@ -89,16 +89,23 @@ namespace RiseOn.Platform.Platforms.Editor {
                 var open = Look.IsIOS ? Button("Open in browser", 15, Look.Accent, Color.clear, 44, 22, () => Application.OpenURL(url), Look.Rule) : ActionButton("Open in browser", PlatformDialogStyle.ButtonRole.Main, () => Application.OpenURL(url));
                 open.style.marginTop = 16;
                 Pad(open, 20, 0);
-                var body = Column(address, open);
+                if (Look.IsIOS) {
+                    var apple = Column(address, open);
+                    Pad(apple, 24, 24);
+                    apple.style.flexGrow = 1;
+                    apple.style.alignItems = Align.Center;
+                    apple.style.justifyContent = Justify.Center;
+                    return apple;
+                }
+                var scroll = ScrollContent(address);
+                scroll.style.width = Length.Percent(100);
+                open.style.marginTop = 24;
+                var body = Column(scroll, open);
                 Pad(body, 24, 24);
-                body.style.flexGrow       = 1;
-                body.style.alignItems     = Align.Center;
+                body.style.flexGrow = body.style.flexShrink = 1;
+                body.style.alignItems = Align.Center;
                 body.style.justifyContent = Justify.Center;
-                if (Look.IsIOS) return body;
-                var scroll = ScrollContent();
-                scroll.style.flexGrow = scroll.style.flexShrink = 1;
-                scroll.Add(body);
-                return scroll;
+                return body;
             }
         }
     }

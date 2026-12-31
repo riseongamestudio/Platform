@@ -87,7 +87,7 @@ namespace RiseOn.Platform.Platforms.Editor {
         protected void Redraw() {
             frame.Clear();
             frame.Add(Render(PlatformLook.Current));
-            scrim.style.backgroundColor = PlatformLook.Clear(0, Dim, .5f);
+            scrim.style.backgroundColor = Look.IsIOS ? PlatformLook.Clear(0, Dim, .5f) : new Color(Look.Colors.Scrim.r, Look.Colors.Scrim.g, Look.Colors.Scrim.b, Dim);
             frame.style.backgroundColor = Background;
             frame.style.color           = Look.Ink;
             frame.style.overflow        = Overflow.Hidden;
@@ -206,7 +206,7 @@ namespace RiseOn.Platform.Platforms.Editor {
             return Button(text, 17, ink, main ? Look.Accent : Look.Button, 48, 24, clicked);
         }
 
-        protected Button IconAction(StandInIcon icon, Action clicked, float width = 48) {
+        protected Button IconAction(StandInIcon icon, Action clicked, float width = 44) {
             var button = IconButton(icon, clicked, Look.IsIOS ? width : Mathf.Max(48, width));
             if (!Look.IsIOS) button.style.minHeight = 48;
             return button;

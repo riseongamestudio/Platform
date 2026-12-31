@@ -28,7 +28,7 @@ namespace RiseOn.Platform.Platforms.Editor {
             if (atHome) return Home();
             var ios  = Look.IsIOS;
             var page = Column(ios ? Done() : Column(Bar()), Head(), Line(Look.Rule), Rate());
-            Pad(page, 20, 8);
+            Pad(page, ios ? 20 : 24, ios ? 8 : 24);
             page.style.flexGrow = 1;
             if (ios) return page;
             var scroll = ScrollContent();
@@ -60,6 +60,7 @@ namespace RiseOn.Platform.Platforms.Editor {
             VisualElement Head() {
                 var get   = ios ? Button("Open", 15, Look.OnAccent, Look.Accent, 36, 18, Close) : ActionButton("Open", PlatformDialogStyle.ButtonRole.Main, Close);
                 var names = Column(ios ? Text(PlayerSettings.productName, 20, Look.Ink, true) : Title(PlayerSettings.productName), ios ? Text(PlayerSettings.companyName, 14, Look.Muted) : Body(PlayerSettings.companyName), get);
+                if (!ios) names[1].style.marginTop = 16;
                 names.style.marginLeft   = 16;
                 names.style.flexShrink   = 1;
                 get.style.marginTop      = 10;
@@ -84,6 +85,7 @@ namespace RiseOn.Platform.Platforms.Editor {
                 var write = ios ? Button("Write a Review", 15, Look.Accent, Color.clear, 44, 0, () => { }) : ActionButton("Write a review", PlatformDialogStyle.ButtonRole.Other, () => { });
                 write.style.alignSelf = Align.FlexStart;
                 var rate = Column(ios ? Text("Ratings & Reviews", 20, Look.Ink, true) : Title("Rate this app"), ios ? Text("Tap to Rate", 15, Look.Muted) : Body("Tell others what you think"), row, write);
+                if (!ios) rate[1].style.marginTop = 16;
                 rate.style.marginTop = 20;
                 row.style.marginLeft = -10;
                 return rate;

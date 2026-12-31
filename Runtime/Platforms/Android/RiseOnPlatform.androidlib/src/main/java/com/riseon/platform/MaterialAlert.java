@@ -233,6 +233,8 @@ final class MaterialAlert extends Dialog {
         button.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         button.setLineSpacing(Math.max(0, sp(20) - button.getPaint().getFontMetricsInt(null)), 1);
         button.setAllCaps(false);
+        button.setSingleLine(true);
+        button.setEllipsize(android.text.TextUtils.TruncateAt.END);
         button.setIncludeFontPadding(false);
         button.setMinHeight(0);
         button.setMinimumHeight(0);

@@ -69,7 +69,9 @@ namespace RiseOn.Platform {
             text.style.whiteSpace = WhiteSpace.Normal;
             text.style.unityFontStyleAndWeight = FontStyle.Normal;
             text.style.letterSpacing = 0;
-            text.style.unityTextAlign = TextAnchor.UpperLeft;
+            var rtl = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft;
+            text.languageDirection = rtl ? LanguageDirection.RTL : LanguageDirection.LTR;
+            text.style.unityTextAlign = rtl ? TextAnchor.UpperRight : TextAnchor.UpperLeft;
             text.style.paddingLeft = text.style.paddingRight = text.style.paddingTop = text.style.paddingBottom = 0;
             var key = $"{actualSize}/{actualLine}/{medium}";
             if (!fonts.TryGetValue(key, out var font)) {
@@ -114,7 +116,7 @@ namespace RiseOn.Platform {
                 button.RegisterCallback<AttachToPanelEvent>(_ => Fit());
                 button.RegisterCallback<GeometryChangedEvent>(_ => Fit());
                 void Fit() {
-                    if (button.panel == null || button.parent == null || button.parent.ClassListContains("riseon-material-actions") || !(button.parent.layout.width > 0)) return;
+                    if (button.ClassListContains("riseon-material-action") || button.panel == null || button.parent == null || button.parent.ClassListContains("riseon-material-actions") || !(button.parent.layout.width > 0)) return;
                     var preferred = Mathf.Max(48, current.Label.MeasureTextSize(current.Label.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined).x + 48);
                     button.style.width = Mathf.Min(preferred, button.parent.layout.width);
                 }
@@ -156,6 +158,7 @@ namespace RiseOn.Platform {
             button.style.unityFontDefinition = pill.Label.style.unityFontDefinition;
             button.style.fontSize = pill.Label.style.fontSize;
             pill.Label.style.unityTextAlign = TextAnchor.MiddleCenter;
+            pill.Label.style.whiteSpace = WhiteSpace.NoWrap;
             pill.style.backgroundColor = fill;
             pill.style.borderLeftColor = pill.style.borderRightColor = pill.style.borderTopColor = pill.style.borderBottomColor = ink;
             pill.RippleColor = new Color(ink.r, ink.g, ink.b, .12f);
@@ -166,6 +169,7 @@ namespace RiseOn.Platform {
         public static void RestoreButton(Button button) {
             if (button.Q<Pill>() is { } pill) pill.style.display = DisplayStyle.None;
             button.RemoveFromClassList("riseon-material-button");
+            button.RemoveFromClassList("riseon-material-action");
             button.style.color = button.style.backgroundColor = StyleKeyword.Null;
             button.style.unityFontDefinition = StyleKeyword.Null;
             button.style.fontSize = StyleKeyword.Null;
@@ -183,11 +187,42 @@ namespace RiseOn.Platform {
         /// <summary>Trailing row, mirrored for RTL; cramped rows stack with main first and cancel last.</summary>
         public static void Actions(VisualElement row, Button main, Button cancel = null, bool forceStack = false) {
             var buttons = row.Children().OfType<Button>().ToArray();
-            ScrollView choices = null;
+            foreach (var button in buttons) button.AddToClassList("riseon-material-action");
             row.AddToClassList("riseon-material-actions");
             row.style.flexShrink = 0;
             row.style.marginTop = 24;
             row.style.justifyContent = Justify.FlexEnd;
+            if (buttons.Length > 3) {
+                row.style.flexDirection = FlexDirection.Column;
+                row.style.alignItems = Align.Stretch;
+                var ordered = buttons.OrderBy(button => button == main ? 0 : button == cancel ? 2 : 1).ToArray();
+                row.Clear();
+                var middle = ordered.Where(button => button != main && button != cancel).ToArray();
+                var choices = Scroll(middle);
+                choices.contentContainer.AddToClassList("riseon-material-actions");
+                choices.style.width = Length.Percent(100);
+                if (main != null) row.Add(main);
+                row.Add(choices);
+                if (cancel != null && cancel != main) row.Add(cancel);
+                choices.style.marginTop = main != null ? 8 : 0;
+                foreach (var button in ordered) {
+                    button.style.width = Length.Percent(100);
+                    button.style.alignSelf = Align.Stretch;
+                    button.style.marginTop = button == cancel || Array.IndexOf(middle, button) > 0 ? 8 : 0;
+                    button.style.flexGrow = 0;
+                    button.style.flexBasis = StyleKeyword.Auto;
+                }
+                row.RegisterCallback<AttachToPanelEvent>(_ => FitChoices());
+                row.RegisterCallback<GeometryChangedEvent>(_ => FitChoices());
+                FitChoices();
+                return;
+
+                void FitChoices() {
+                    var viewport = row.panel?.visualTree.layout.height ?? 800;
+                    var fixedCount = (main != null ? 1 : 0) + (cancel != null && cancel != main ? 1 : 0);
+                    choices.style.height = Mathf.Min(middle.Length * 56 - 8, Mathf.Max(48, viewport - 188 - fixedCount * 56));
+                }
+            }
             row.RegisterCallback<AttachToPanelEvent>(_ => Layout());
             row.RegisterCallback<GeometryChangedEvent>(_ => Layout());
             foreach (var button in buttons) button.RegisterCallback<GeometryChangedEvent>(_ => Layout());
@@ -211,26 +246,12 @@ namespace RiseOn.Platform {
                 row.style.flexDirection = stack ? FlexDirection.Column : rtl ? FlexDirection.RowReverse : FlexDirection.Row;
                 row.style.alignItems = stack ? Align.Stretch : Align.Center;
                 var ordered = stack ? visible.OrderBy(button => button == main ? 0 : button == cancel ? 2 : 1).ToArray() : visible.OrderBy(button => button == main ? 1 : 0).ToArray();
-                var scrollChoices = stack && visible.Length > 3;
-                if (scrollChoices) {
-                    choices ??= Scroll();
-                    choices.contentContainer.AddToClassList("riseon-material-actions");
-                    var fixedButtons = (main != null ? 1 : 0) + (cancel != null && cancel != main ? 1 : 0);
-                    var viewport = row.panel?.visualTree.layout.height ?? 800;
-                    choices.style.maxHeight = Mathf.Max(48, viewport - 48 - 48 - 24 - 68 - fixedButtons * 56);
-                    if (main != null && row.IndexOf(main) != 0) row.Insert(0, main);
-                    if (choices.parent != row) row.Add(choices);
-                    if (cancel != null && cancel != main && row.IndexOf(cancel) != row.childCount - 1) row.Add(cancel);
-                    choices.style.marginTop = main != null ? 8 : 0;
-                } else choices?.RemoveFromHierarchy();
                 for (var i = 0; i < ordered.Length; i++) {
                     var button = ordered[i];
-                    if (scrollChoices && button != main && button != cancel) {
-                        if (button.parent != choices.contentContainer) choices.Add(button);
-                    } else if (!scrollChoices && row.IndexOf(button) != i) row.Insert(i, button);
+                    if (row.IndexOf(button) != i) row.Insert(i, button);
                     button.style.width = stack ? StyleKeyword.Auto : widths[button];
                     button.style.alignSelf = stack ? Align.Stretch : Align.Auto;
-                    button.style.marginTop = stack && i > 0 && (!scrollChoices || button == cancel || choices.contentContainer.IndexOf(button) > 0) ? 8 : 0;
+                    button.style.marginTop = stack && i > 0 ? 8 : 0;
                     button.style.marginLeft = !stack && !rtl && i > 0 ? 8 : 0;
                     button.style.marginRight = !stack && rtl && i > 0 ? 8 : 0;
                     button.style.flexGrow = 0;

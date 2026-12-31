@@ -16,7 +16,10 @@ namespace RiseOn.Platform.Platforms.Editor {
         public UniTask<int> ShowAlertAsync(PlatformAlert alert, CancellationToken token) => new AlertStandIn(alert).AskAsync(token);
 
         public async UniTask<string> OpenWebPageAsync(string url) {
-            if (!Application.isBatchMode) await new WebPageStandIn(url).OpenAsync();
+            if (!Application.isBatchMode) {
+                var view = ComputerBrowser.Installed.Count > 0 ? new WebPageView(url) : null;
+                await new WebPageStandIn(url, view).OpenAsync();
+            }
             return null;
         }
 

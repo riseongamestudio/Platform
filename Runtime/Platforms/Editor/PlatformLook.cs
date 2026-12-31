@@ -20,14 +20,14 @@ namespace RiseOn.Platform.Platforms.Editor {
         public Color Page => IsIOS ? Pick(0xFFFFFF, 0x1C1C1E) : Colors.SurfaceContainerHigh;
         /// <summary>A card that iOS draws as glass; measured on iOS 26 over a bright picture. Android has no glass.</summary>
         public Color Card => !IsIOS ? Page : IsDark ? Clear(.1f, .7f, .5f) : Clear(1, .62f, .5f);
-        public Color Ink => IsIOS ? Pick(0x000000, 0xFFFFFF) : Colors.OnSurface;
+        public Color Ink => Colors.OnSurface;
         public Color Muted => !IsIOS ? Colors.OnSurfaceVariant : Veil(.6f, .55f);
         public Color Rule => !IsIOS ? Colors.OutlineVariant : Veil(.12f, .1f);
         /// <summary>Links and main buttons.</summary>
-        public Color Accent => IsIOS ? Pick(0x0079E1, 0x29B4FF) : Colors.Primary;
+        public Color Accent => Colors.Primary;
         /// <summary>A choice that deletes or loses something.</summary>
-        public Color Warning => IsIOS ? Pick(0xFF383C, 0xFF4245) : Colors.Error;
-        public Color OnAccent => IsIOS ? Color.white : Colors.OnPrimary;
+        public Color Warning => Colors.Error;
+        public Color OnAccent => Colors.OnPrimary;
         /// <summary>A button of no special weight.</summary>
         public Color Button => IsIOS ? Veil(.08f, .06f) : Colors.SecondaryContainer;
 
