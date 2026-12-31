@@ -38,7 +38,7 @@ Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep th
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
   "dependencies": {
-    "com.riseon.platform": "1.7.0"
+    "com.riseon.platform": "1.8.0"
   }
 }
 ```
@@ -158,7 +158,7 @@ public sealed class SettingsScreen : MonoBehaviour {
 | `PlatformSdk.IsIOS`, `IsDark` | What the device is, or what the Editor stands in for. |
 | `PlatformSdk.Colors` | Semantic roles for pack UI, read again on each redraw. |
 | `PlatformDialogStyle` | Shared Android card, type and pill styling for UI Toolkit. |
-| `PlatformStandIn` | Editor only: base class for a pack's own stand-in of a system or store screen. |
+| `PlatformStandIn` | Editor only: base class for a pack's own stand-in of a system or store screen, including a banner at the top that leaves game input available. |
 | `PermissionStandIn.AskAsync` | Editor only: the system's question whether the game may do something, such as send notifications. |
 
 `OpenWebPageAsync` and `OpenStorePageAsync` return a `PlatformCode`:

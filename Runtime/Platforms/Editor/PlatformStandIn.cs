@@ -19,7 +19,8 @@ namespace RiseOn.Platform.Platforms.Editor {
             Bottom,
             /// <summary>From the bottom edge up, with the game still showing above it: almost to the top on iOS, three quarters of the way on Android.</summary>
             Sheet,
-            Full
+            Full,
+            Top
         }
 
         // Above the game's own panels, as the system's screens are.
@@ -65,6 +66,7 @@ namespace RiseOn.Platform.Platforms.Editor {
             root.Add(scrim);
             root.Add(mover);
             mover.Add(frame);
+            if (Position is Place.Top) root.pickingMode = scrim.pickingMode = frame.pickingMode = PickingMode.Ignore;
             scrim.RegisterCallback<ClickEvent>(_ => {
                 if (!Look.IsIOS && Position is Place.Bottom or Place.Sheet) Back();
             });
@@ -99,10 +101,10 @@ namespace RiseOn.Platform.Platforms.Editor {
             var top    = center ? Look.IsIOS ? 36 : 28 : Position is Place.Sheet ? Look.IsIOS ? 12 : 28 : 0;
             Round(frame, top, center ? top : 0);
             Border(frame, center && Look.IsIOS ? 1 : 0, PlatformLook.Clear(1, Look.IsDark ? .12f : .5f, Look.IsDark ? .2f : .8f));
-            mover.style.justifyContent = center ? Justify.Center : Justify.FlexEnd;
+            mover.style.justifyContent = center ? Justify.Center : Position is Place.Top ? Justify.FlexStart : Justify.FlexEnd;
             mover.style.alignItems     = Align.Center;
-            frame.style.width          = center ? Width : Length.Percent(100);
-            frame.style.maxWidth       = Position is Place.Bottom ? 600 : StyleKeyword.None;
+            frame.style.width          = center || Position is Place.Top ? Width : Length.Percent(100);
+            frame.style.maxWidth       = Position is Place.Top ? Length.Percent(96) : Position is Place.Bottom ? 600 : StyleKeyword.None;
             frame.style.flexGrow       = Position is Place.Sheet or Place.Full ? 1 : 0;
             frame.style.flexShrink     = Position is Place.Sheet or Place.Full ? 1 : 0;
             Fit();
@@ -135,7 +137,7 @@ namespace RiseOn.Platform.Platforms.Editor {
             var center = Position is Place.Center;
             mover.style.opacity   = open || !center ? 1 : 0;
             mover.style.scale     = open || !center ? Vector2.one : Vector2.one * (Look.IsIOS ? 1.12f : .92f);
-            mover.style.translate = new Translate(0, open || center ? 0 : Length.Percent(100));
+            mover.style.translate = new Translate(0, open || center ? 0 : Length.Percent(Position is Place.Top ? -100 : 100));
         }
 
         // Keeps clear of the notch, and shrinks a card that is taller than the Game view.
@@ -147,6 +149,7 @@ namespace RiseOn.Platform.Platforms.Editor {
             var above  = (Screen.height - safe.yMax) * points;
             var below  = safe.yMin * points;
             mover.style.paddingTop    = Position is not Place.Sheet ? 0 : Look.IsIOS ? above + 10 : size.y * .23f;
+            if (Position is Place.Top) mover.style.paddingTop = Mathf.Max(above, Look.IsIOS && size.y > size.x ? 59 : 0) + (Look.IsIOS ? 16 : 20);
             frame.style.paddingTop    = Position is Place.Full ? above : 0;
             frame.style.paddingBottom = Position is Place.Center ? 0 : below;
             frame.style.maxHeight     = ScrollsToFit ? Mathf.Max(0, size.y - above - below - 2 * CardMargin) : StyleKeyword.None;

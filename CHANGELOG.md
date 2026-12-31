@@ -1,5 +1,9 @@
 # Change log
 
+## [1.8.0] - 2026-12-31
+
+- Editor: stand-ins can show a banner at the top, clear of the safe area, without blocking game input.
+
 ## [1.7.0] - 2026-12-31
 
 - Android: the dialog looks the same on every phone, whoever made it: Material 3 with pill buttons, in the colors of the player's wallpaper from Android 12. The Editor shows the same dialog.
