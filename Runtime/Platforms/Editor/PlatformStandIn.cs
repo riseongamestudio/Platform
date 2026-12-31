@@ -229,7 +229,6 @@ namespace RiseOn.Platform.Platforms.Editor {
             document = host.AddComponent<UIDocument>();
             document.panelSettings = panel;
             document.rootVisualElement.pickingMode = PickingMode.Ignore;
-            host.AddComponent<StandInSurface>().Initialize(document);
             return document.rootVisualElement;
         }
 
@@ -241,7 +240,7 @@ namespace RiseOn.Platform.Platforms.Editor {
             var close = IconButton(new StandInIcon(StandInIcon.Mark.Back, 22, Color.white), back, 48);
             close.style.height = 48;
             close.style.alignSelf = Align.FlexStart;
-            close.style.backgroundColor = new Color(1, 1, 1, .12f);
+            close.style.backgroundColor = PlatformLook.Clear(1, .12f, .3f);
             Round(close, 24, 24);
             var game = Text(PlayerSettings.productName, 16, new Color(.78f, .83f, 1), true);
             game.style.marginTop = 18;
@@ -302,16 +301,15 @@ namespace RiseOn.Platform.Platforms.Editor {
             var path = "Packages/com.riseon.platform/Runtime/Platforms/Editor/Fonts/GoogleSans-" + (medium ? "Medium" : "Regular") + ".ttf";
             var font = AssetDatabase.LoadAssetAtPath<Font>(path);
             if (font == null) throw new InvalidOperationException("Missing stand-in font: " + path);
-            if (!googleFonts.TryGetValue(medium, out var asset)) {
+            // Leaving Play mode destroys the font with its atlas and material, while this cache survives without a domain reload.
+            if (!googleFonts.TryGetValue(medium, out var asset) || asset == null) {
                 asset = FontAsset.CreateFontAsset(font);
-                asset.hideFlags = HideFlags.DontSave;
                 asset.fallbackFontAssetTable = new List<FontAsset> { FontAsset.CreateFontAsset(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf")) };
-                googleFonts.Add(medium, asset);
+                googleFonts[medium] = asset;
             }
             element.style.unityFontStyleAndWeight = FontStyle.Normal;
             element.style.letterSpacing = 0;
             element.style.unityFontDefinition = FontDefinition.FromSDFFont(asset);
-
         }
 
         protected static Label Text(string text, float size, Color color, bool bold = false) {

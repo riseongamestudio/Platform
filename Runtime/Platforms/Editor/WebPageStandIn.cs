@@ -79,7 +79,7 @@ namespace RiseOn.Platform.Platforms.Editor {
 
             VisualElement Float(params VisualElement[] buttons) {
                 var group = Row(buttons);
-                group.style.backgroundColor = Look.IsDark ? new Color(.1f, .1f, .1f, .8f) : new Color(1, 1, 1, .4f);
+                group.style.backgroundColor = Look.IsDark ? PlatformLook.Clear(.1f, .8f, .5f) : PlatformLook.Clear(1, .4f, .5f);
                 Round(group, 23, 23);
                 Border(group, 1, Look.Rule);
                 return group;

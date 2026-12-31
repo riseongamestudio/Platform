@@ -1,5 +1,10 @@
 # Change log
 
+## [1.8.1] - 2027-01-01
+
+- Editor: a stand-in no longer copies the game's picture to draw over it. In URP the game behind turned black on Direct3D 12 and upside down on Direct3D 11, also after the screen closed. Stand-ins draw straight over the game again, with their see-through colors adjusted for a Linear project.
+- Editor: text of a stand-in and of `PlatformDialogStyle` shows again from the second Play when the project skips the domain reload. It threw `MissingReferenceException`.
+
 ## [1.8.0] - 2026-12-31
 
 - Editor: permissions and alerts share one iOS 26 card with the captured translucency and pill contrast. Play Games friends access stays white in either theme.

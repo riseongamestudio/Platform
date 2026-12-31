@@ -62,7 +62,8 @@ namespace RiseOn.Platform {
             text.style.unityTextAlign = rtl ? TextAnchor.UpperRight : TextAnchor.UpperLeft;
             text.style.paddingLeft = text.style.paddingRight = text.style.paddingTop = text.style.paddingBottom = 0;
             var key = $"{actualSize}/{actualLine}/{medium}";
-            if (!fonts.TryGetValue(key, out var font)) {
+            // Leaving Play mode destroys the font with its atlas and material, while this cache survives without a domain reload.
+            if (!fonts.TryGetValue(key, out var font) || font == null) {
                 if (Application.platform is RuntimePlatform.Android) {
                     using var bridge = new AndroidJavaClass("com.riseon.platform.PlatformBridge");
                     var source = bridge.CallStatic<string[]>("systemFont", medium);
@@ -73,11 +74,10 @@ namespace RiseOn.Platform {
                     font = FontAsset.CreateFontAsset("Arial", "Regular");
                 }
                 if (font == null) throw new InvalidOperationException("The system sans-serif font could not be loaded.");
-                font.hideFlags = HideFlags.DontSave;
                 var face = font.faceInfo;
                 face.lineHeight = face.pointSize * actualLine / actualSize;
                 font.faceInfo = face;
-                fonts.Add(key, font);
+                fonts[key] = font;
             }
             text.style.unityFontDefinition = FontDefinition.FromSDFFont(font);
         }
