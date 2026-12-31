@@ -28,6 +28,7 @@ namespace RiseOn.Platform.Platforms.Editor {
         private Process process;
         private byte[] frame;
         private int last;
+        private int metricsId;
 
         /// <summary>The address the page is at now, after redirects and links.</summary>
         internal string Url { get; private set; }
@@ -51,8 +52,10 @@ namespace RiseOn.Platform.Platforms.Editor {
         }
 
         internal void Resize(Vector2Int size) {
-            Send("Emulation.setDeviceMetricsOverride", $"\"width\":{size.x},\"height\":{size.y},\"deviceScaleFactor\":0,\"mobile\":true");
-            Send("Page.startScreencast", "\"format\":\"jpeg\",\"quality\":85");
+            lock (lifetime) {
+                Send("Page.stopScreencast");
+                metricsId = Send("Emulation.setDeviceMetricsOverride", $"\"width\":{size.x},\"height\":{size.y},\"deviceScaleFactor\":0,\"mobile\":true");
+            }
         }
 
         internal void SetDark(bool dark) => Send("Emulation.setEmulatedMedia", $"\"features\":[{{\"name\":\"prefers-color-scheme\",\"value\":\"{(dark ? "dark" : "light")}\"}}]");
@@ -82,8 +85,11 @@ namespace RiseOn.Platform.Platforms.Editor {
         private static string Point(Vector2 at) => FormattableString.Invariant($"\"x\":{at.x},\"y\":{at.y}");
         private static string Quote(string text) => $"\"{HttpUtility.JavaScriptStringEncode(text)}\"";
 
-        private void Send(string method, string parameters = "") {
-            if (!lifetime.IsCancellationRequested) outgoing.Add($"{{\"id\":{Interlocked.Increment(ref last)},\"method\":\"{method}\",\"params\":{{{parameters}}}}}");
+        private int Send(string method, string parameters = "") {
+            if (lifetime.IsCancellationRequested) return 0;
+            var id = Interlocked.Increment(ref last);
+            outgoing.Add($"{{\"id\":{id},\"method\":\"{method}\",\"params\":{{{parameters}}}}}");
+            return id;
         }
 
         private async Task RunAsync(string url) {
@@ -165,6 +171,13 @@ namespace RiseOn.Platform.Platforms.Editor {
         }
 
         private void Handle(Message message) {
+            lock (lifetime) {
+                if (metricsId != 0 && message.id == metricsId) {
+                    metricsId = 0;
+                    if (message.error is { code: not 0 }) throw new InvalidOperationException(message.error.message);
+                    Send("Page.startScreencast", "\"format\":\"jpeg\",\"quality\":85");
+                }
+            }
             switch (message.method) {
                 case "Page.screencastFrame":
                     Interlocked.Exchange(ref frame, Convert.FromBase64String(message.@params.data));
@@ -242,10 +255,15 @@ namespace RiseOn.Platform.Platforms.Editor {
 
         [Serializable]
         private sealed class Message {
+            public int id;
+            public ProtocolError error;
             public string method;
             public Parameters @params;
             public History result;
         }
+
+        [Serializable]
+        private sealed class ProtocolError { public int code; public string message; }
 
         [Serializable]
         private sealed class Parameters {

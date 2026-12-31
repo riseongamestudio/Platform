@@ -178,3 +178,7 @@ See [CHANGELOG.md](CHANGELOG.md).
 ## License
 
 MIT; see [LICENSE.md](LICENSE.md). The Android CAM16 implementation is adapted from [AndroidX Core](https://android.googlesource.com/platform/frameworks/support/+/androidx-main/core/core/src/main/java/androidx/core/content/res/CamColor.java) under the [Apache License 2.0](Runtime/Platforms/Android/RiseOnPlatform.androidlib/LICENSE-AndroidX.txt).
+
+The captured Play Games stand-ins use static instances of [Google Sans](https://github.com/google/fonts/tree/main/ofl/googlesans), distributed under [SIL OFL 1.1](Runtime/Platforms/Editor/Fonts/OFL.txt). Other stand-ins retain their typefaces.
+
+Editor rendering and reference measurements are described in the [stand-in notes](Runtime/Platforms/Editor/README.md).

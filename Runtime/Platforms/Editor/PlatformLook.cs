@@ -29,14 +29,10 @@ namespace RiseOn.Platform.Platforms.Editor {
         /// <summary>A button of no special weight.</summary>
         public Color Button => Veil(.08f, .06f);
 
-        /// <summary>A see-through gray that looks as on a device, which mixes colors in gamma space, also in a project in linear space.</summary>
+        /// <summary>A see-through gray for the stand-in surface, which blends in the systems' gamma space.</summary>
         /// <param name="shade">0 for black, 1 for white.</param>
         /// <param name="behind">The shade it mostly lies on.</param>
         public static Color Clear(float shade, float alpha, float behind) {
-            if (QualitySettings.activeColorSpace is ColorSpace.Linear) {
-                var under = Mathf.GammaToLinearSpace(behind);
-                alpha = (Mathf.GammaToLinearSpace(Mathf.Lerp(behind, shade, alpha)) - under) / (Mathf.GammaToLinearSpace(shade) - under);
-            }
             return new Color(shade, shade, shade, alpha);
         }
 

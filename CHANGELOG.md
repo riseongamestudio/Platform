@@ -2,9 +2,10 @@
 
 ## [1.8.0] - 2026-12-31
 
-- Editor: add the Friends form of `PermissionQuestion`, shared by Friend and Leaderboard, from device captures. The Play Games card stays white in both themes; iOS uses the Game Center friends alert.
-
-- Editor: stand-ins can show a banner at the top, clear of the safe area, without blocking game input.
+- Editor: permissions and alerts share one iOS 26 card with the captured translucency and pill contrast. Play Games friends access stays white in either theme.
+- Editor: blend stand-ins in gamma space through a shared surface so text retains its weight in a Linear project. Scroll views hide their idle bars while keeping drag and wheel input. Web frames keep their aspect ratio during viewport changes.
+- Editor: bundle Latin and Vietnamese Google Sans Stand-in subsets under SIL OFL 1.1, with the original runtime font as fallback. The two fonts total 179,364 bytes and have no player references.
+- Editor: add nonblocking top banners, shared Game Center headings and avatars, and constrained store sheets for pack-owned system screens.
 
 ## [1.7.0] - 2026-12-31
 

@@ -5,6 +5,7 @@ using UnityEditor;
 using UnityEditor.Build;
 using UnityEngine;
 using UnityEngine.UIElements;
+using FontAsset = UnityEngine.TextCore.Text.FontAsset;
 
 namespace RiseOn.Platform.Platforms.Editor {
     /// <summary>
@@ -47,10 +48,11 @@ namespace RiseOn.Platform.Platforms.Editor {
         protected virtual float Dim => Position is Place.Full ? 0 : Look.IsIOS ? .1f : .6f;
         /// <summary>Points, for <see cref="Place.Center"/>.</summary>
         protected virtual float Width => 320;
+        protected virtual float SheetWidth => 0;
         protected virtual Color Background => Position is Place.Center ? Look.Card : Look.Page;
         protected virtual float CornerRadius => Position is Place.Center ? Look.IsIOS ? 36 : 28 : Position is Place.Sheet ? Look.IsIOS ? 12 : 28 : 0;
         // A dialog of ours scrolls its text to stay on the screen. The system's own shrink instead.
-        private protected virtual bool ScrollsToFit => false;
+        protected virtual bool ScrollsToFit => false;
 
         /// <summary>The content in the current <see cref="Look"/>. Keep what the player chose in fields, as this runs again on every change.</summary>
         protected abstract VisualElement Draw();
@@ -68,6 +70,7 @@ namespace RiseOn.Platform.Platforms.Editor {
             root.Add(mover);
             mover.Add(frame);
             if (Position is Place.Top) root.pickingMode = scrim.pickingMode = frame.pickingMode = PickingMode.Ignore;
+            root.focusable = Position is not Place.Top;
             scrim.RegisterCallback<ClickEvent>(_ => {
                 if (!Look.IsIOS && Position is Place.Bottom or Place.Sheet) Back();
             });
@@ -79,7 +82,7 @@ namespace RiseOn.Platform.Platforms.Editor {
             frame.RegisterCallback<GeometryChangedEvent>(_ => Fit());
             Redraw();
             Host().Add(root);
-            root.Focus();
+            if (Position is not Place.Top) root.Focus();
 
             Move(false, false);
             // The first frame places the screen; the next ones move it in.
@@ -93,6 +96,11 @@ namespace RiseOn.Platform.Platforms.Editor {
         protected void Redraw() {
             frame.Clear();
             frame.Add(Render(PlatformLook.Current));
+            foreach (var scroll in frame.Query<ScrollView>().ToList()) {
+                scroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+                scroll.verticalScrollerVisibility = ScrollerVisibility.Hidden;
+                EnableMouseScrolling(scroll);
+            }
             scrim.style.backgroundColor = PlatformLook.Clear(0, Dim, .5f);
             frame.style.backgroundColor = Background;
             frame.style.color           = Look.Ink;
@@ -105,7 +113,7 @@ namespace RiseOn.Platform.Platforms.Editor {
             mover.style.justifyContent = center ? Justify.Center : Position is Place.Top ? Justify.FlexStart : Justify.FlexEnd;
             mover.style.alignItems     = Align.Center;
             frame.style.width          = center || Position is Place.Top ? Width : Length.Percent(100);
-            frame.style.maxWidth       = center || Position is Place.Top ? Length.Percent(96) : Position is Place.Bottom ? 600 : StyleKeyword.None;
+            frame.style.maxWidth       = center || Position is Place.Top ? Length.Percent(96) : SheetWidth > 0 ? SheetWidth : Position is Place.Bottom ? 600 : StyleKeyword.None;
             frame.style.flexGrow       = Position is Place.Sheet or Place.Full ? 1 : 0;
             frame.style.flexShrink     = Position is Place.Sheet or Place.Full ? 1 : 0;
             if (Position is Place.Top) {
@@ -113,6 +121,43 @@ namespace RiseOn.Platform.Platforms.Editor {
                 frame.style.transitionDuration = new StyleList<TimeValue>(new List<TimeValue> { new TimeValue(MotionTime) });
             }
             Fit();
+        }
+
+        protected static void EnableMouseScrolling(ScrollView scroll) {
+            scroll.RegisterCallback<WheelEvent>(e => {
+                var delta = e.delta * scroll.mouseWheelScrollSize;
+                if (scroll.mode is ScrollViewMode.Horizontal) scroll.horizontalScroller.value += delta.x != 0 ? delta.x : delta.y;
+                else {
+                    scroll.verticalScroller.value += delta.y;
+                    if (scroll.mode is ScrollViewMode.VerticalAndHorizontal) scroll.horizontalScroller.value += delta.x;
+                }
+                e.StopImmediatePropagation();
+            }, TrickleDown.TrickleDown);
+            var viewport = scroll.contentViewport;
+            var pointer = -1;
+            var origin = Vector2.zero;
+            var offset = Vector2.zero;
+            viewport.RegisterCallback<PointerDownEvent>(e => {
+                if (e.pointerType != UnityEngine.UIElements.PointerType.mouse || e.button != 0) return;
+                for (var target = e.target as VisualElement; target != null && target != viewport; target = target.parent) {
+                    if (target is UnityEngine.UIElements.Button or TextField or Toggle or DropdownField) return;
+                }
+                pointer = e.pointerId;
+                origin = e.position;
+                offset = scroll.scrollOffset;
+                viewport.CapturePointer(pointer);
+                e.StopImmediatePropagation();
+            }, TrickleDown.TrickleDown);
+            viewport.RegisterCallback<PointerMoveEvent>(e => {
+                if (e.pointerId == pointer && viewport.HasPointerCapture(pointer)) {
+                    scroll.scrollOffset = offset + origin - (Vector2) e.position;
+                    e.StopImmediatePropagation();
+                }
+            });
+            viewport.RegisterCallback<PointerUpEvent>(e => {
+                if (e.pointerId == pointer) viewport.ReleasePointer(pointer);
+            });
+            viewport.RegisterCallback<PointerCaptureOutEvent>(_ => pointer = -1);
         }
 
         internal VisualElement Render(PlatformLook look) {
@@ -184,10 +229,90 @@ namespace RiseOn.Platform.Platforms.Editor {
             document = host.AddComponent<UIDocument>();
             document.panelSettings = panel;
             document.rootVisualElement.pickingMode = PickingMode.Ignore;
+            host.AddComponent<StandInSurface>().Initialize(document);
             return document.rootVisualElement;
         }
 
         #region Parts
+
+        private static readonly Dictionary<bool, FontAsset> googleFonts = new();
+
+        protected VisualElement GameCenterHeading(string title, Action back) {
+            var close = IconButton(new StandInIcon(StandInIcon.Mark.Back, 22, Color.white), back, 48);
+            close.style.height = 48;
+            close.style.alignSelf = Align.FlexStart;
+            close.style.backgroundColor = new Color(1, 1, 1, .12f);
+            Round(close, 24, 24);
+            var game = Text(PlayerSettings.productName, 16, new Color(.78f, .83f, 1), true);
+            game.style.marginTop = 18;
+            var heading = Text(title, 34, Color.white, true);
+            heading.style.marginTop = 2;
+            var header = Column(close, game, heading);
+            header.style.flexShrink = 0;
+            Pad(header, 20, 20);
+            return header;
+        }
+
+        protected static VisualElement PlayerAvatar(string name, float size) {
+            var avatar = Text(string.IsNullOrEmpty(name) ? "" : name[..1].ToUpperInvariant(), size * .46f, Color.white);
+            avatar.style.width = avatar.style.height = size;
+            avatar.style.flexShrink = 0;
+            avatar.style.backgroundColor = (Color) new Color32(0x78, 0xE6, 0x92, 255);
+            avatar.style.unityTextAlign = TextAnchor.MiddleCenter;
+            Round(avatar, size / 2, size / 2);
+            return avatar;
+        }
+
+        protected Color IOSPill => Look.IsDark ? PlatformLook.Clear(1, .1f, .12f) : PlatformLook.Clear(0, .14f, .77f);
+
+        protected VisualElement IOSPrompt(string title, string message, IReadOnlyList<Button> buttons, bool stacked = false, VisualElement icon = null) {
+            var card = new VisualElement();
+            Pad(card, 16, 16);
+            if (icon != null) card.Add(icon);
+            var heading = Text(title, 17, Look.Ink, true);
+            var body = Text(message, 15, Look.Muted);
+            foreach (var text in new[] { heading, body }) text.style.marginLeft = text.style.marginRight = 14;
+            heading.style.marginTop = 8;
+            heading.style.display = title.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            body.style.marginTop = 6;
+            body.style.display = message.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            card.Add(heading);
+            card.Add(body);
+            var actions = new VisualElement();
+            actions.style.flexDirection = stacked ? FlexDirection.Column : FlexDirection.Row;
+            actions.style.justifyContent = Justify.Center;
+            actions.style.marginTop = 12;
+            foreach (var button in buttons) {
+                button.style.backgroundColor = IOSPill;
+                button.style.marginTop = 8;
+                if (!stacked) {
+                    button.style.flexGrow = 1;
+                    button.style.flexBasis = 0;
+                    if (actions.childCount > 0) button.style.marginLeft = 8;
+                }
+                actions.Add(button);
+            }
+            if (!stacked) AlertStandIn.StackWhenCramped(actions, FlexDirection.ColumnReverse);
+            card.Add(actions);
+            return card;
+        }
+
+        /// <summary>Google's typeface for captured Play Games screens.</summary>
+        protected static void GoogleTypeface(VisualElement element, bool medium = false) {
+            var path = "Packages/com.riseon.platform/Runtime/Platforms/Editor/Fonts/GoogleSans-" + (medium ? "Medium" : "Regular") + ".ttf";
+            var font = AssetDatabase.LoadAssetAtPath<Font>(path);
+            if (font == null) throw new InvalidOperationException("Missing stand-in font: " + path);
+            if (!googleFonts.TryGetValue(medium, out var asset)) {
+                asset = FontAsset.CreateFontAsset(font);
+                asset.hideFlags = HideFlags.DontSave;
+                asset.fallbackFontAssetTable = new List<FontAsset> { FontAsset.CreateFontAsset(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf")) };
+                googleFonts.Add(medium, asset);
+            }
+            element.style.unityFontStyleAndWeight = FontStyle.Normal;
+            element.style.letterSpacing = 0;
+            element.style.unityFontDefinition = FontDefinition.FromSDFFont(asset);
+
+        }
 
         protected static Label Text(string text, float size, Color color, bool bold = false) {
             var label = new Label(text);
@@ -295,6 +420,8 @@ namespace RiseOn.Platform.Platforms.Editor {
             element.ClearClassList();
             element.style.marginLeft = element.style.marginRight = element.style.marginTop = element.style.marginBottom = 0;
             Pad(element, 0, 0);
+            element.style.unityFontStyleAndWeight = FontStyle.Normal;
+            element.style.letterSpacing = 0;
         }
 
         private static void Stretch(VisualElement element) {

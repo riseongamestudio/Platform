@@ -18,10 +18,10 @@ namespace RiseOn.Platform.Platforms.Editor {
         protected override float Dim => DimOf(Look);
         protected override Color Background => CardOf(Look);
 
-        private protected override bool ScrollsToFit => !Look.IsIOS;
+        protected override bool ScrollsToFit => !Look.IsIOS;
 
-        internal static float DimOf(PlatformLook look) => !look.IsIOS ? .6f : look.IsDark ? .48f : .2f;
-        internal static Color CardOf(PlatformLook look) => !look.IsIOS ? PlatformColors.Default(false, look.IsDark).SurfaceContainerHigh : look.IsDark ? new Color(.12f, .12f, .13f) : new Color(.97f, .97f, .98f);
+        internal static float DimOf(PlatformLook look) => !look.IsIOS ? .6f : look.IsDark ? .4f : .2f;
+        internal static Color CardOf(PlatformLook look) => !look.IsIOS ? PlatformColors.Default(false, look.IsDark).SurfaceContainerHigh : look.IsDark ? PlatformLook.Clear(.14f, .94f, .04f) : PlatformLook.Clear(1, .79f, .08f);
 
         internal async UniTask<int> AskAsync(CancellationToken token) {
             using var cancel = token.Register(() => {
@@ -34,36 +34,18 @@ namespace RiseOn.Platform.Platforms.Editor {
         protected override VisualElement Draw() => Look.IsIOS ? DrawIOS() : DrawAndroid();
 
         private VisualElement DrawIOS() {
-            var card = Column(Text(alert.Title, 17, Look.Ink, true), Text(alert.Message, 15, Look.Muted));
-            var stacked = alert.IsList || alert.Actions.Count != 2;
-            Pad(card, 16, 16);
-            foreach (var text in card.Children()) text.style.marginLeft = text.style.marginRight = 14;
-            card[0].style.marginTop = 8;
-            card[1].style.marginTop = 6;
-            card[1].style.display = alert.Message.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
-            var actions = new VisualElement();
-            actions.style.flexDirection = stacked ? FlexDirection.Column : FlexDirection.Row;
-            actions.style.justifyContent = Justify.Center;
-            actions.style.marginTop = 12;
-            card.Add(actions);
-            if (!stacked) StackWhenCramped(actions, FlexDirection.ColumnReverse);
+            var buttons = new List<Button>();
             foreach (var index in Order(alert, true)) {
                 var action = alert.Actions[index];
                 var color = action.Style is PlatformAlertActionStyle.Destructive ? Look.Warning : Look.Ink;
-                var button = Button(action.Label.Replace("\n", " · "), 17, color, Look.Button, 48, 24, () => {
+                var button = Button(action.Label.Replace("\n", " · "), 17, color, IOSPill, 48, 24, () => {
                     if (chosen.TrySetResult(index)) Close();
                 });
                 button.SetEnabled(action.Enabled);
                 button.style.opacity = action.Enabled ? 1 : .4f;
-                button.style.marginTop = 8;
-                if (!stacked) {
-                    button.style.flexGrow = 1;
-                    button.style.flexBasis = 0;
-                    if (actions.childCount > 0) button.style.marginLeft = 8;
-                }
-                actions.Add(button);
+                buttons.Add(button);
             }
-            return card;
+            return IOSPrompt(alert.Title, alert.Message, buttons, alert.IsList || buttons.Count != 2);
         }
 
         private VisualElement DrawAndroid() {

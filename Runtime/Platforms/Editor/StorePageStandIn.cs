@@ -11,7 +11,9 @@ namespace RiseOn.Platform.Platforms.Editor {
         private int stars;
         private bool atHome;
 
-        protected override Place Position => atHome ? Place.Full : Place.Sheet;
+        protected override Place Position => atHome ? Place.Full : Look.IsIOS ? Place.Sheet : Place.Bottom;
+        protected override float SheetWidth => Look.IsIOS ? 0 : 650;
+        protected override Color Background => Look.IsIOS ? Look.Page : Look.IsDark ? new Color(.07f, .07f, .07f) : Color.white;
         // The game does not show behind Google Play's sheet.
         protected override float Dim => Look.IsIOS ? base.Dim : 1;
 
@@ -27,7 +29,19 @@ namespace RiseOn.Platform.Platforms.Editor {
         protected override VisualElement Draw() {
             if (atHome) return Home();
             var ios  = Look.IsIOS;
-            var page = Column(ios ? Done() : Column(Bar()), Head(), Line(Look.Rule), Rate());
+            var details = new ScrollView(ScrollViewMode.Vertical);
+            details.style.flexShrink = 1;
+            details.Add(Head());
+            details.Add(Line(Look.Rule));
+            details.Add(Rate());
+            var page = Column(ios ? Done() : Column(Bar()), details);
+            if (!ios) {
+                GoogleTypeface(page);
+                page.RegisterCallback<GeometryChangedEvent>(_ => {
+                    var size = page.panel.visualTree.layout.size;
+                    page.style.maxHeight = size.y * (size.x > size.y ? .55f : .77f);
+                });
+            }
             Pad(page, 20, 8);
             page.style.flexGrow = 1;
             return page;

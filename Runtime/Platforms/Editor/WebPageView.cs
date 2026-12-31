@@ -24,6 +24,7 @@ namespace RiseOn.Platform.Platforms.Editor {
             start     = url;
             focusable = true;
             style.flexGrow = 1;
+            style.backgroundSize = new BackgroundSize(BackgroundSizeType.Contain);
             RegisterCallback<GeometryChangedEvent>(_ => Resize());
             RegisterCallback<PointerDownEvent>(e => {
                 if (finger >= 0) return;

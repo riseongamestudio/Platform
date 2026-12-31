@@ -41,7 +41,7 @@ namespace RiseOn.Platform.Platforms.Editor {
         protected override VisualElement Draw() {
             host = Text(new Uri(view?.Url ?? url).Host, 15, Look.Ink);
             host.style.marginLeft = 6;
-            var close = IconButton(new StandInIcon(StandInIcon.Mark.Close, 18, Look.Ink), Close);
+            var close = IconButton(new StandInIcon(Look.IsIOS ? StandInIcon.Mark.Close : StandInIcon.Mark.Down, 22, Look.Ink), Close);
             view?.SetDark(Look.IsDark);
             var body = view is { Failed: false } ? view : Address();
             var page = Look.IsIOS ? Safari() : CustomTab();
@@ -51,6 +51,7 @@ namespace RiseOn.Platform.Platforms.Editor {
             VisualElement CustomTab() {
                 var bar = Row(close, new StandInIcon(StandInIcon.Mark.Lock, 12, Look.Muted), host);
                 Pad(bar, 8, 4);
+                bar.style.backgroundColor = Look.IsDark ? (Color) new Color32(0x0B, 0x19, 0x1C, 255) : (Color) new Color32(0xF1, 0xF5, 0xF6, 255);
                 return Column(bar, Line(Look.Rule), body);
             }
 
@@ -60,6 +61,7 @@ namespace RiseOn.Platform.Platforms.Editor {
                 host.style.marginRight    = 50;
                 host.style.unityTextAlign = TextAnchor.MiddleCenter;
                 var bar = Row(Float(close), host);
+                host.style.unityFontStyleAndWeight = FontStyle.Bold;
                 Pad(bar, 16, 6);
                 if (body != view) return Column(bar, body);
 
@@ -77,7 +79,7 @@ namespace RiseOn.Platform.Platforms.Editor {
 
             VisualElement Float(params VisualElement[] buttons) {
                 var group = Row(buttons);
-                group.style.backgroundColor = Look.Page;
+                group.style.backgroundColor = Look.IsDark ? new Color(.1f, .1f, .1f, .8f) : new Color(1, 1, 1, .4f);
                 Round(group, 23, 23);
                 Border(group, 1, Look.Rule);
                 return group;

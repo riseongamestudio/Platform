@@ -15,10 +15,10 @@ namespace RiseOn.Platform.Platforms.Editor {
 
         private PermissionStandIn(PermissionQuestion question) { this.question = question; }
 
-        protected override Place Position => Place.Center;
+        protected override Place Position => Look.IsIOS ? Place.Center : Place.Bottom;
         protected override float Width => Look.IsIOS ? 320 : 350;
-        protected override float Dim => AlertStandIn.DimOf(Look);
-        protected override Color Background => Look.IsIOS ? AlertStandIn.CardOf(Look) : Look.IsDark ? new Color32(0x3C, 0x40, 0x43, 255) : new Color32(0xEE, 0xED, 0xF4, 255);
+        protected override float Dim => Look.IsIOS ? AlertStandIn.DimOf(Look) : .2f;
+        protected override Color Background => Look.IsIOS ? AlertStandIn.CardOf(Look) : Color.clear;
 
         /// <returns>Null when the player leaves the question unanswered with Android's Back. iOS always wants an answer.</returns>
         public static async UniTask<bool?> AskAsync(PermissionQuestion question, CancellationToken token = default) {
@@ -44,10 +44,9 @@ namespace RiseOn.Platform.Platforms.Editor {
         protected override VisualElement Draw() => Look.IsIOS ? DrawIOS() : DrawAndroid();
 
         private VisualElement DrawIOS() {
-            var card = new VisualElement();
-            Pad(card, 16, 16);
+            VisualElement icon = null;
             if (question.ShowsGameIcon) {
-                var icon = GameIcon(60, 14);
+                icon = GameIcon(60, 14);
                 icon.style.marginLeft   = 10;
                 icon.style.marginBottom = 14;
                 // The hand that iOS puts on the icon.
@@ -61,54 +60,36 @@ namespace RiseOn.Platform.Platforms.Editor {
                 Round(badge, 8, 8);
                 badge.Add(new StandInIcon(StandInIcon.Mark.Hand, 20, Color.white));
                 icon.Add(badge);
-                card.Add(icon);
             }
-            card.Add(Text(question.IOSTitle, 17, Look.Ink, true));
-            card.Add(Text(question.IOSMessage, 15, Look.Muted));
-            foreach (var text in card.Children().OfType<Label>()) {
-                text.style.marginLeft = text.style.marginRight = 14;
-                text.style.marginTop  = 6;
-            }
-
-            var deny    = Choice(question.IOSDeny, false);
-            var allow   = Choice("Allow", true);
-            var actions = Row(deny, allow);
-            actions.style.marginTop = 16;
-            allow.style.marginLeft  = 8;
-            foreach (var button in new[] { deny, allow }) {
-                button.style.flexGrow  = 1;
-                button.style.flexBasis = 0;
-            }
-            AlertStandIn.StackWhenCramped(actions, FlexDirection.Column);
-            card.Add(actions);
-            return card;
-
-            Button Choice(string label, bool allowed) => Button(label, 17, Look.Ink, Look.Button, 48, 24, () => Answer(allowed));
+            return IOSPrompt(question.IOSTitle, question.IOSMessage, new[] {
+                Button(question.IOSDeny, 17, Look.Ink, IOSPill, 48, 24, () => Answer(false)),
+                Button("Allow", 17, Look.Ink, IOSPill, 48, 24, () => Answer(true))
+            }, icon: icon);
         }
 
         private VisualElement DrawAndroid() {
-            var icon = new StandInIcon(question.AndroidIcon, 28, Look.IsDark ? new Color32(0x94, 0xAA, 0xE4, 255) : new Color32(0x47, 0x5D, 0x92, 255));
-            icon.style.alignSelf = Align.Center;
-            // Unity spreads bold letters, which Android does not.
-            var title = Text(question.AndroidTitle.Replace("<b>", "<b><cspace=-0.07em>").Replace("</b>", "</cspace></b>"), 19, Look.Ink);
-            title.enableRichText          = true;
-            title.style.unityTextAlign    = TextAnchor.MiddleCenter;
-            title.style.marginTop         = 18;
-            title.style.marginBottom      = 24;
-            title.style.marginLeft        = title.style.marginRight = 16;
-            var allow = Choice("Allow", 12, 4, true);
-            var deny  = Choice("Don’t allow", 4, 12, false);
-            deny.style.marginTop = 4;
-            var card = Column(icon, title, allow, deny);
-            Pad(card, 23, 24);
+            var ink = Look.IsDark ? new Color(.82f, .82f, .82f) : new Color(.12f, .12f, .12f);
+            var icon = new StandInIcon(question.AndroidIcon, 28, ink);
+            var badge = Column(icon);
+            badge.style.alignItems = Align.Center;
+            badge.style.alignSelf = Align.Center;
+            badge.style.width = badge.style.height = 32;
+            badge.style.backgroundColor = Look.IsDark ? new Color(.26f, .26f, .26f) : new Color(.9f, .9f, .9f);
+            Round(badge, 9, 9);
+            var title = Text(question.AndroidTitle.Replace("<b>", "").Replace("</b>", ""), 21, ink, true);
+            title.style.unityTextAlign = TextAnchor.MiddleCenter;
+            title.style.marginTop = 18;
+            title.style.marginBottom = 32;
+            var allow = Button("ALLOW", 20, Color.white, new Color(0, .48f, .87f), 52, 16, () => Answer(true));
+            var deny = Button("DON’T ALLOW", 20, ink, Look.IsDark ? new Color(.27f, .27f, .27f) : new Color(.88f, .88f, .88f), 52, 16, () => Answer(false));
+            deny.style.marginTop = 12;
+            var card = Column(badge, title, allow, deny);
+            Pad(card, 28, 28);
+            card.style.backgroundColor = Look.IsDark ? new Color(.14f, .14f, .14f) : Color.white;
+            card.style.marginLeft = card.style.marginRight = 12;
+            card.style.marginBottom = 20;
+            Round(card, 24, 24);
             return card;
-
-            // The same light blue in both themes.
-            Button Choice(string label, float top, float bottom, bool allowed) {
-                var button = Button(label, 14, new Color32(0x1A, 0x1B, 0x20, 255), new Color32(0xD9, 0xE2, 0xFF, 255), 55, 0, () => Answer(allowed));
-                Round(button, top, bottom);
-                return button;
-            }
         }
 
         private void Answer(bool? allowed) {
